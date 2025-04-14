@@ -258,16 +258,15 @@ xcopy /Y "$(SolutionDir)3rdParty\steamworks\redistributable_bin\steam_appid.txt"
     <ClInclude Include="GameObject.h" />
     <ClInclude Include="GuiComponent.h" />
     <ClInclude Include="HealthComponent.h" />
-    <ClInclude Include="HealthObserver.h" />
     <ClInclude Include="InputManager.h" />
     <ClInclude Include="Minigin.h" />
     <ClInclude Include="Observer.h" />
+    <ClInclude Include="ObserverComponent.h" />
     <ClInclude Include="Renderer.h" />
     <ClInclude Include="ResourceManager.h" />
     <ClInclude Include="Scene.h" />
     <ClInclude Include="SceneManager.h" />
     <ClInclude Include="ScoreComponent.h" />
-    <ClInclude Include="ScoreObserver.h" />
     <ClInclude Include="Singleton.h" />
     <ClInclude Include="SubjectComponent.h" />
     <ClInclude Include="TextObject.h" />

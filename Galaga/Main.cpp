@@ -23,6 +23,7 @@
 #include "FPSCounterComponent.h"
 #include "TextRendererComponent.h"
 #include "Commands.h"
+#include "ObserverComponent.h"
 #include "Healthobserver.h"
 #include "ScoreObserver.h"
 #include "HealthComponent.h"
@@ -68,8 +69,11 @@ void load()
 	ship1->SetPosition(200, 180);
 	ship1->AddComponent<dae::HealthComponent>(100);
 	ship1->AddComponent<dae::ScoreComponent>();
-	ship1->RegisterObserver(std::make_shared<HealthObserver>(ShipController1UIHealth));
-	ship1->RegisterObserver(std::make_shared<ScoreObserver>(ShipController1score));
+
+	auto observerComp1 = ship1->AddComponent<dae::ObserverComponent>();
+	observerComp1->RegisterObserver(new HealthObserver(ShipController1UIHealth));
+	observerComp1->RegisterObserver(new ScoreObserver(ShipController1score));
+
 	scene.Add(ship1);
 
 	// SHIP 2
@@ -78,14 +82,18 @@ void load()
 	ship2->SetPosition(400, 180);
 	ship2->AddComponent<dae::HealthComponent>(100);
 	ship2->AddComponent<dae::ScoreComponent>();
-	ship2->RegisterObserver(std::make_shared<HealthObserver>(ShipController2UIHealth));
-	ship2->RegisterObserver(std::make_shared<ScoreObserver>(ShipController2score));
+
+	auto observerComp2 = ship2->AddComponent<dae::ObserverComponent>();
+	observerComp2->RegisterObserver(new HealthObserver(ShipController2UIHealth));
+	observerComp2->RegisterObserver(new ScoreObserver(ShipController2score));
+
 	scene.Add(ship2);
 
 	// ACHIEVEMENTS
-	auto achievementObserver = std::make_shared<AchievementObserver>();
-	ship1->RegisterObserver(achievementObserver);
-	ship2->RegisterObserver(achievementObserver);
+	auto achievementObserver = new AchievementObserver();
+	observerComp1->RegisterObserver(achievementObserver);
+	observerComp2->RegisterObserver(achievementObserver);
+
 
 	// INPUT BINDINGS
 	auto& input = dae::InputManager::GetInstance();

@@ -1,7 +1,8 @@
 #pragma once
 #include "BaseComponent.h"
-#include "event.h"
+#include "Event.h"
 #include "GameObject.h"
+#include "ObserverComponent.h"
 
 namespace dae {
     class ScoreComponent : public BaseComponent {
@@ -14,9 +15,11 @@ namespace dae {
             m_Score += points;
 
             // Notify observers of score change
-            Event scoreEvent(make_sdbm_hash("ScoreChanged"));
-            scoreEvent.AddArgument(m_Score);
-            GetOwner()->NotifyObservers(scoreEvent);
+            if (auto obsComp = GetOwner()->GetComponent<ObserverComponent>()) {
+                Event scoreEvent(make_sdbm_hash("ScoreChanged"));
+                scoreEvent.AddArgument(m_Score);
+                obsComp->NotifyObservers(scoreEvent);
+            }
 
             //std::cout << "ScoreComponent: Score updated to " << m_Score << "\n";
         }

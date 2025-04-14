@@ -23,5 +23,11 @@
     <ClInclude Include="..\Minigin\Commands.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="..\Minigin\HealthObserver.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Minigin\ScoreObserver.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

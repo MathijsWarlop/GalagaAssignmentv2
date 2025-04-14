@@ -1,7 +1,8 @@
 #pragma once
 #include "BaseComponent.h"
-#include "event.h"
+#include "Event.h"
 #include "GameObject.h"
+#include "ObserverComponent.h" 
 
 namespace dae
 {
@@ -17,9 +18,11 @@ namespace dae
             m_Health -= damage;
 
             // Notify observers of health change
-            Event healthEvent(make_sdbm_hash("HealthChanged"));
-            healthEvent.AddArgument(m_Health);
-            GetOwner()->NotifyObservers(healthEvent);
+            if (auto obsComp = GetOwner()->GetComponent<ObserverComponent>()) {
+                Event healthEvent(make_sdbm_hash("HealthChanged"));
+                healthEvent.AddArgument(m_Health);
+                obsComp->NotifyObservers(healthEvent);
+            }
 
             if (m_Health <= 0) {
                 m_Health = 0;
@@ -27,16 +30,17 @@ namespace dae
             }
         }
 
-
-
         int GetHealth() const { return m_Health; }
+
     private:
         int m_Health;
         int m_MaxHealth;
 
         void NotifyDeath() {
-            Event e(make_sdbm_hash("ShipDestroyed"));
-            GetOwner()->NotifyObservers(e);  
+            if (auto obsComp = GetOwner()->GetComponent<ObserverComponent>()) {
+                Event e(make_sdbm_hash("ShipDestroyed"));
+                obsComp->NotifyObservers(e);
+            }
         }
     };
 }
