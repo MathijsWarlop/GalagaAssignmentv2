@@ -29,6 +29,9 @@
 #include "HealthComponent.h"
 #include "ScoreComponent.h"
 #include "AchievementObserver.h"
+#include "SoundSystem.h"
+#include "SDLSoundSystem.h"
+#include "AchievementObserver.h"
 using namespace dae;
 
 
@@ -130,6 +133,19 @@ void load()
 	// Debug Inputs (Damage & Score)
 	input.BindCommand(SDL_SCANCODE_K, std::make_unique<TakeDamageCommand>(ship2, 10), nullptr, nullptr, false);
 	input.BindCommand(SDL_SCANCODE_L, std::make_unique<GainPointsCommand>(ship2, 100), nullptr, nullptr, false);
+
+	// test sound
+	service_locator::register_sound_system(std::make_unique<sdl_sound_system>());
+
+
+	auto& soundSystem = service_locator::get_sound_system();
+	soundSystem.addSound(0, "../Data/sound.wav");
+	//soundSystem.addSound(1, "../Data/sound2.wav");
+
+	soundSystem.play(0, 1.0f);
+
+
+	//
 
 }
 
