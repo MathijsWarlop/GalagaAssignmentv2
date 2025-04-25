@@ -49,21 +49,26 @@ void load()
 	fpsCounterObject->AddComponent<dae::TextRendererComponent>("FPS: 0", 2.f, 2.f);
 	scene.Add(fpsCounterObject);
 
+	auto UI = std::make_shared<GameObject>();
+	UI->AddComponent<dae::TextRendererComponent>("WASD to move", 2.f, 20.f);
+	UI->AddComponent<dae::TextRendererComponent>("J to shoot", 2.f, 40.f);
+	scene.Add(UI);
+
 	// UI ELEMENTS
 	auto ShipController1UIHealth = std::make_shared<GameObject>();
-	ShipController1UIHealth->AddComponent<TextRendererComponent>("100", 62.f, 40.f);
+	ShipController1UIHealth->AddComponent<TextRendererComponent>("100", 62.f, 60.f);
 	scene.Add(ShipController1UIHealth);
 
 	auto ShipController1score = std::make_shared<GameObject>();
-	ShipController1score->AddComponent<TextRendererComponent>("0", 62.f, 60.f);
+	ShipController1score->AddComponent<TextRendererComponent>("0", 62.f, 80.f);
 	scene.Add(ShipController1score);
 
 	auto ShipController2UIHealth = std::make_shared<GameObject>();
-	ShipController2UIHealth->AddComponent<TextRendererComponent>("100", 560.f, 40.f);
+	ShipController2UIHealth->AddComponent<TextRendererComponent>("100", 560.f, 60.f);
 	scene.Add(ShipController2UIHealth);
 
 	auto ShipController2score = std::make_shared<GameObject>();
-	ShipController2score->AddComponent<TextRendererComponent>("0", 560.f, 60.f);
+	ShipController2score->AddComponent<TextRendererComponent>("0", 560.f, 80.f);
 	scene.Add(ShipController2score);
 
 	// SHIP 1
@@ -118,17 +123,24 @@ void load()
 
 	// Keyboard Input for Ship 2
 	input.BindCommand(SDL_SCANCODE_W,
-		std::make_unique<MoveCommand>(ship2, glm::vec2{ 0, -1 }, moveSpeed),
+		nullptr,
 		std::make_unique<MoveCommand>(ship2, glm::vec2{ 0, -1 }, moveSpeed), nullptr, false);
 	input.BindCommand(SDL_SCANCODE_S,
-		std::make_unique<MoveCommand>(ship2, glm::vec2{ 0, 1 }, moveSpeed),
+		nullptr,
 		std::make_unique<MoveCommand>(ship2, glm::vec2{ 0, 1 }, moveSpeed), nullptr, false);
 	input.BindCommand(SDL_SCANCODE_A,
-		std::make_unique<MoveCommand>(ship2, glm::vec2{ -1, 0 }, moveSpeed),
+		nullptr,
 		std::make_unique<MoveCommand>(ship2, glm::vec2{ -1, 0 }, moveSpeed), nullptr, false);
 	input.BindCommand(SDL_SCANCODE_D,
-		std::make_unique<MoveCommand>(ship2, glm::vec2{ 1, 0 }, moveSpeed),
+		nullptr,
 		std::make_unique<MoveCommand>(ship2, glm::vec2{ 1, 0 }, moveSpeed), nullptr, false);
+
+	//shoot
+	input.BindCommand(SDL_SCANCODE_J,
+		std::make_unique<ShootCommand>(),
+		nullptr,
+		nullptr,
+		false);
 
 	// Debug Inputs (Damage & Score)
 	input.BindCommand(SDL_SCANCODE_K, std::make_unique<TakeDamageCommand>(ship2, 10), nullptr, nullptr, false);
@@ -139,13 +151,12 @@ void load()
 
 
 	auto& soundSystem = service_locator::get_sound_system();
-	soundSystem.addSound(0, "../Data/sound.wav");
-	//soundSystem.addSound(1, "../Data/sound2.wav");
+	
+	soundSystem.addSound(1, "../Data/Sound/laser_default.wav"); //shoot sound, "J" to shoot
 
-	soundSystem.play(0, 1.0f);
+	//.addSound(2, "../Data/Sound/sound.wav");
 
 
-	//
 
 }
 

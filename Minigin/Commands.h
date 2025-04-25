@@ -2,8 +2,10 @@
 #include <iostream>
 #include "command.h"
 #include "GameObject.h"
-#include "HealthComponent.h" // Include HealthComponent header
-#include "ScoreComponent.h"   // Include ScoreComponent header
+#include "HealthComponent.h" 
+#include "ScoreComponent.h"  
+#include "SoundSystem.h"
+
 
 
 class JumpCommand : public Command
@@ -21,6 +23,9 @@ public:
     void Execute() override
     {
         std::cout << "Player shoots!\n";
+
+        auto& soundSystem = service_locator::get_sound_system();
+        soundSystem.play(1, 0.1f); // Assuming ID 2 is your shoot sound
     }
 };
 

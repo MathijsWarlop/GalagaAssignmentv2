@@ -52,20 +52,26 @@ public:
         soundBuffers[id] = data;
     }
 
+    float currentVolume = 1.0f; // Add this to the class
+
     void play(const sound_id id, const float volume) override
     {
         auto it = soundBuffers.find(id);
         if (it == soundBuffers.end()) return;
 
         auto& sound = it->second;
-        sound.buffer = sound.originalBuffer;  // Reset buffer to the start of the sound
-        sound.length = sound.originalLength;  // Reset length to the original length
 
-        currentSound = &sound;
+        std::lock_guard lock(soundMutex);
+        activeSounds.push_back(PlayingSound{
+            sound.originalBuffer,
+            sound.originalLength,
+            volume
+            });
 
-        // Start or resume playback
         SDL_PauseAudioDevice(audioDevice, 0);
     }
+
+
 
     void checkIfPlaying()
     {
@@ -95,21 +101,54 @@ private:
     };
 
     std::unordered_map<sound_id, SoundData> soundBuffers;
-    SoundData* currentSound = nullptr;
+    
+    struct PlayingSound {
+        Uint8* buffer;
+        Uint32 length;
+        float volume;
+    };
+
+    std::vector<PlayingSound> activeSounds;
+    std::mutex soundMutex;
 
     static void audioCallback(void* userdata, Uint8* stream, int len)
     {
         auto* system = static_cast<sdl_sound_system*>(userdata);
+        SDL_memset(stream, 0, len);
 
-        if (!system->currentSound || system->currentSound->length == 0) {
-            SDL_PauseAudioDevice(system->audioDevice, 1);
-            return;
+        std::lock_guard lock(system->soundMutex);
+
+        for (auto it = system->activeSounds.begin(); it != system->activeSounds.end(); ) {
+            auto& sound = *it;
+            int toCopy = std::min(len, static_cast<int>(sound.length));
+
+            for (int i = 0; i < toCopy; i += 2) {
+                Sint16 sample = *(Sint16*)(sound.buffer + i);
+                sample = static_cast<Sint16>(sample * sound.volume);
+
+                Sint16* dst = (Sint16*)(stream + i);
+                Sint32 mixed = *dst + sample;
+
+                // Clamp to valid 16-bit range
+                if (mixed > INT16_MAX) mixed = INT16_MAX;
+                if (mixed < INT16_MIN) mixed = INT16_MIN;
+
+                *dst = static_cast<Sint16>(mixed);
+            }
+
+            sound.buffer += toCopy;
+            sound.length -= toCopy;
+
+            if (sound.length == 0)
+                it = system->activeSounds.erase(it);
+            else
+                ++it;
         }
 
-        int toCopy = std::min(len, static_cast<int>(system->currentSound->length));
-        SDL_memcpy(stream, system->currentSound->buffer, toCopy);
-
-        system->currentSound->buffer += toCopy;
-        system->currentSound->length -= toCopy;
+        if (system->activeSounds.empty()) {
+            SDL_PauseAudioDevice(system->audioDevice, 1);
+        }
     }
+
+
 };
