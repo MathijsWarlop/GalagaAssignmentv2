@@ -25,7 +25,7 @@ public:
         std::cout << "Player shoots!\n";
 
         auto& soundSystem = service_locator::get_sound_system();
-        soundSystem.play(1, 0.1f); // Assuming ID 2 is your shoot sound
+        soundSystem.play(1, 0.1 now how do i do thisf); // Assuming ID 2 is your shoot sound
     }
 };
 

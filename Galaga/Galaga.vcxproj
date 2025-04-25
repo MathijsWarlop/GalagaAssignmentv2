@@ -107,6 +107,7 @@
       <AdditionalUsingDirectories>$(SolutionDir)Minigin;%(AdditionalUsingDirectories)</AdditionalUsingDirectories>
       <AdditionalIncludeDirectories>$(SolutionDir)Minigin;$(SolutionDir)\3rdParty\steamworks\public\steam;$(SolutionDir)\3rdParty\steamworks\redistributable_bin;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -133,6 +134,7 @@ xcopy /Y /D "$(SolutionDir)3rdParty\SDL2_ttf\lib\$(Platform)\SDL2_ttf.dll" "$(Ta
       <AdditionalUsingDirectories>$(SolutionDir)Minigin;%(AdditionalUsingDirectories)</AdditionalUsingDirectories>
       <AdditionalIncludeDirectories>$(SolutionDir)Minigin;$(SolutionDir)\3rdParty\steamworks\public\steam;$(SolutionDir)\3rdParty\steamworks\redistributable_bin;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -159,6 +161,7 @@ xcopy /Y /D "$(SolutionDir)3rdParty\SDL2_ttf\lib\$(Platform)\SDL2_ttf.dll" "$(Ta
       <AdditionalUsingDirectories>$(SolutionDir)Minigin;%(AdditionalUsingDirectories)</AdditionalUsingDirectories>
       <AdditionalIncludeDirectories>$(SolutionDir)Minigin;$(SolutionDir)\3rdParty\steamworks\public\steam;$(SolutionDir)\3rdParty\steamworks\redistributable_bin;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -185,6 +188,7 @@ xcopy /Y /D "$(SolutionDir)3rdParty\SDL2_ttf\lib\$(Platform)\SDL2_ttf.dll" "$(Ta
       <AdditionalUsingDirectories>$(SolutionDir)Minigin;%(AdditionalUsingDirectories)</AdditionalUsingDirectories>
       <AdditionalIncludeDirectories>$(SolutionDir)Minigin;$(SolutionDir)\3rdParty\steamworks\public\steam;$(SolutionDir)\3rdParty\steamworks\redistributable_bin;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <LanguageStandard>stdcpp20</LanguageStandard>
+      <TreatWarningAsError>true</TreatWarningAsError>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
