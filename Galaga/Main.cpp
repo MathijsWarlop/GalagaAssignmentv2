@@ -31,16 +31,32 @@
 #include "AchievementObserver.h"
 #include "SoundSystem.h"
 #include "SDLSoundSystem.h"
-#include "AchievementObserver.h"
-using namespace dae;
+#include "EnemyAIComponent.h"
+#include "ScrollingBackgroundComponent.h"
+#include "CollisionSystem.h"
+#include "ColliderComponent.h"
+#include "SpriteSheetComponent.h"
+#include "CollisionSystemUpdaterComponent.h"
+#include "WaveManager.h"
 
+
+using namespace dae;
 
 void load()
 {
 	auto& scene = dae::SceneManager::GetInstance().CreateScene("Demo");
 
+	
+
+
+	auto collisionUpdater = std::make_shared<dae::GameObject>();
+	collisionUpdater->AddComponent<CollisionSystemUpdaterComponent>();
+	scene.Add(collisionUpdater);
+
 	auto go = std::make_shared<dae::GameObject>();
-	go->SetTexture("space.png");
+	go->SetPosition(0, -640);
+	go->SetTexture("space1.png");
+	go->AddComponent<ScrollingBackgroundComponent>(300.0f, 1280.0f); // scrolling speed and texture height
 	scene.Add(go);
 
 	// FPS COUNTER
@@ -55,14 +71,6 @@ void load()
 	scene.Add(UI);
 
 	// UI ELEMENTS
-	auto ShipController1UIHealth = std::make_shared<GameObject>();
-	ShipController1UIHealth->AddComponent<TextRendererComponent>("100", 62.f, 60.f);
-	scene.Add(ShipController1UIHealth);
-
-	auto ShipController1score = std::make_shared<GameObject>();
-	ShipController1score->AddComponent<TextRendererComponent>("0", 62.f, 80.f);
-	scene.Add(ShipController1score);
-
 	auto ShipController2UIHealth = std::make_shared<GameObject>();
 	ShipController2UIHealth->AddComponent<TextRendererComponent>("100", 560.f, 60.f);
 	scene.Add(ShipController2UIHealth);
@@ -71,55 +79,34 @@ void load()
 	ShipController2score->AddComponent<TextRendererComponent>("0", 560.f, 80.f);
 	scene.Add(ShipController2score);
 
-	// SHIP 1
-	auto ship1 = std::make_shared<dae::GameObject>();
-	ship1->SetTexture("ship.png");
-	ship1->SetPosition(200, 180);
-	ship1->AddComponent<dae::HealthComponent>(100);
-	ship1->AddComponent<dae::ScoreComponent>();
-
-	auto observerComp1 = ship1->AddComponent<dae::ObserverComponent>();
-	observerComp1->RegisterObserver(new HealthObserver(ShipController1UIHealth));
-	observerComp1->RegisterObserver(new ScoreObserver(ShipController1score));
-
-	scene.Add(ship1);
-
 	// SHIP 2
 	auto ship2 = std::make_shared<dae::GameObject>();
 	ship2->SetTexture("ship.png");
-	ship2->SetPosition(400, 180);
+	ship2->SetPosition(300, 400);
 	ship2->AddComponent<dae::HealthComponent>(100);
 	ship2->AddComponent<dae::ScoreComponent>();
+	ship2->AddComponent<ColliderComponent>(32.f, 32.f);
+	ship2->SetTag(ObjectTag::Player);
 
 	auto observerComp2 = ship2->AddComponent<dae::ObserverComponent>();
 	observerComp2->RegisterObserver(new HealthObserver(ShipController2UIHealth));
 	observerComp2->RegisterObserver(new ScoreObserver(ShipController2score));
 
+	// Add ship to collision system directly using the singleton
+	CollisionSystem::GetInstance().AddGameObject(ship2.get());
+
 	scene.Add(ship2);
+
+	scene.SetPlayer(ship2);
+
 
 	// ACHIEVEMENTS
 	auto achievementObserver = new AchievementObserver();
-	observerComp1->RegisterObserver(achievementObserver);
 	observerComp2->RegisterObserver(achievementObserver);
-
 
 	// INPUT BINDINGS
 	auto& input = dae::InputManager::GetInstance();
 	constexpr float moveSpeed = 5.0f;
-
-	// Controller Input for Ship 1
-	input.BindCommand(SDL_CONTROLLER_BUTTON_DPAD_UP,
-		std::make_unique<MoveCommand>(ship1, glm::vec2{ 0, -1 }, moveSpeed),
-		std::make_unique<MoveCommand>(ship1, glm::vec2{ 0, -1 }, moveSpeed), nullptr, true);
-	input.BindCommand(SDL_CONTROLLER_BUTTON_DPAD_DOWN,
-		std::make_unique<MoveCommand>(ship1, glm::vec2{ 0, 1 }, moveSpeed),
-		std::make_unique<MoveCommand>(ship1, glm::vec2{ 0, 1 }, moveSpeed), nullptr, true);
-	input.BindCommand(SDL_CONTROLLER_BUTTON_DPAD_LEFT,
-		std::make_unique<MoveCommand>(ship1, glm::vec2{ -1, 0 }, moveSpeed),
-		std::make_unique<MoveCommand>(ship1, glm::vec2{ -1, 0 }, moveSpeed), nullptr, true);
-	input.BindCommand(SDL_CONTROLLER_BUTTON_DPAD_RIGHT,
-		std::make_unique<MoveCommand>(ship1, glm::vec2{ 1, 0 }, moveSpeed),
-		std::make_unique<MoveCommand>(ship1, glm::vec2{ 1, 0 }, moveSpeed), nullptr, true);
 
 	// Keyboard Input for Ship 2
 	input.BindCommand(SDL_SCANCODE_W,
@@ -137,7 +124,7 @@ void load()
 
 	//shoot
 	input.BindCommand(SDL_SCANCODE_J,
-		std::make_unique<ShootCommand>(),
+		std::make_unique<ShootCommand>(ship2),
 		nullptr,
 		nullptr,
 		false);
@@ -146,19 +133,27 @@ void load()
 	input.BindCommand(SDL_SCANCODE_K, std::make_unique<TakeDamageCommand>(ship2, 10), nullptr, nullptr, false);
 	input.BindCommand(SDL_SCANCODE_L, std::make_unique<GainPointsCommand>(ship2, 100), nullptr, nullptr, false);
 
-	// test sound
+	// SOUNDS
 	service_locator::register_sound_system(std::make_unique<sdl_sound_system>());
-
-
 	auto& soundSystem = service_locator::get_sound_system();
+	soundSystem.addSound(1, "../Data/Sound/laser_default.wav");
+
+	//ENEMIES
+	WaveManager waveManager;
+	waveManager.Initialize(scene);
+	 
 	
-	soundSystem.addSound(1, "../Data/Sound/laser_default.wav"); //shoot sound, "J" to shoot
-
-	//.addSound(2, "../Data/Sound/sound.wav");
-
-
-
+	//for (int i = 0; i < 8; ++i)
+	//{
+	//	auto enemy = CreateEnemy({ 100.f + i * 50.f, -50.f });
+	//	scene.Add(enemy);
+	//
+	//	// Add enemy to the collision system directly using the singleton
+	//	CollisionSystem::GetInstance().AddGameObject(enemy.get());
+	//}
 }
+
+
 
 int main(int, char* []) {
 	//if (!SteamAPI_Init())
@@ -174,3 +169,36 @@ int main(int, char* []) {
 	//SteamAPI_Shutdown();
 	return 0;
 }
+
+//std::shared_ptr<dae::GameObject> CreateEnemy(glm::vec2 position)
+//{
+//	auto enemy = std::make_shared<dae::GameObject>();  // Create a new game object
+//	enemy->SetPosition(position.x, position.y);  // Set the initial position of the enemy
+//
+//	// Add the sprite sheet component for enemy animation
+//	enemy->AddComponent<SpriteSheetComponent>(
+//		"Baddie1-Idle.png",   // Path to the sprite sheet texture
+//		32, 32,               // Frame width and height
+//		2,                    // Number of rows and columns
+//		0.9f                  // Frame time in seconds
+//	);
+//
+//	// Add health component with initial health of 10
+//	enemy->AddComponent<dae::HealthComponent>(20);
+//
+//	// Add the AI component that controls the enemy's behavior using the finite state machine
+//	enemy->AddComponent<EnemyAIComponent>();
+//
+//	// Add collider component for the enemy
+//	enemy->AddComponent<ColliderComponent>(32.f, 32.f);  // Assuming 32x32 for the collider size
+//
+//	// Set the tag for the enemy object
+//	enemy->SetTag(ObjectTag::Enemy);
+//
+//	return enemy;  // Return the enemy object
+//}
+
+
+
+
+

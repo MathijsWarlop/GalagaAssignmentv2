@@ -7,12 +7,15 @@
 #include "Transform.h"
 #include "BaseComponent.h"
 #include "Texture2D.h"
-#include "Observer.h"  // Ensure this is included before using Observer
+#include "Observer.h" 
 #include "Event.h"
 #include <iostream>
+#include "ObjectTag.h"
 
 namespace dae
 {
+
+
     class GameObject final
     {
     public:
@@ -86,9 +89,17 @@ namespace dae
 
             for (auto& component : m_components)
             {
-                if (auto ptr = dynamic_cast<T*>(component.get()))
+                if (component)  // Check for null pointer
                 {
-                    return ptr;
+                    if (auto ptr = dynamic_cast<T*>(component.get()))
+                    {
+                        return ptr;
+                    }
+                }
+                else
+                {
+                    // Log if component is null
+                    std::cout << "Component is null\n";
                 }
             }
             return nullptr;
@@ -118,6 +129,9 @@ namespace dae
         GameObject* GetParent() const;
         void SetParent(GameObject* parent);
 
+        void SetTag(ObjectTag tag) { m_Tag = tag; }
+        ObjectTag GetTag() const { return m_Tag; }
+
     private:
         std::vector<std::unique_ptr<BaseComponent>> m_components;
         Transform m_transform{};
@@ -129,5 +143,7 @@ namespace dae
 
         bool m_isDirty{ true };
         glm::vec3 m_worldPosition{ 0.0f };
+
+        ObjectTag m_Tag = ObjectTag::None;
     };
 }

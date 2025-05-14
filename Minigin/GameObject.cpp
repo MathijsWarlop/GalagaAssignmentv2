@@ -33,25 +33,12 @@ namespace dae
         m_components.clear();
     }
 
-    void GameObject::Update(float deltaTime)
-    {
-        // Update components
-        for (auto& component : m_components)
-        {
+    void GameObject::Update(float deltaTime) {
+        for (auto& component : m_components) {
             component->Update(deltaTime);
         }
-
-        // Update children
-        for (auto& child : m_children)
-        {
-            child->Update(deltaTime);
-        }
-
-        if (m_isDirty)
-        {
-            UpdateWorldPosition();
-        }
     }
+
 
     void GameObject::FixedUpdate(float fixedTimeStep)
     {
@@ -70,15 +57,27 @@ namespace dae
 
     void GameObject::LateUpdate()
     {
-        // Late update components
-        RemoveMarkedComponents();
+        // Safe to delete components now, after all Updates are done
+        m_components.erase(
+            std::remove_if(m_components.begin(), m_components.end(),
+                [](const std::unique_ptr<BaseComponent>& component) {
+                    return component->IsMarkedForDeletion();
+                }),
+            m_components.end());
 
-        // Late update children
+        // Now do LateUpdate logic
+        //for (auto& component : m_components)
+        //{
+        //    component->LateUpdate();
+        //}
+
+        // Recursively LateUpdate children
         for (auto& child : m_children)
         {
             child->LateUpdate();
         }
     }
+
 
     void GameObject::RemoveMarkedComponents()
     {

@@ -2,12 +2,11 @@
 #include <iostream>
 #include "command.h"
 #include "GameObject.h"
-#include "HealthComponent.h" 
-#include "ScoreComponent.h"  
+#include "HealthComponent.h"
+#include "ScoreComponent.h"
 #include "SoundSystem.h"
-
-
-
+// Forward declaration to avoid including BulletComponent.h
+//
 class JumpCommand : public Command
 {
 public:
@@ -17,17 +16,18 @@ public:
     }
 };
 
-class ShootCommand : public Command
-{
+class ShootCommand final : public Command {
 public:
-    void Execute() override
-    {
-        std::cout << "Player shoots!\n";
-
-        auto& soundSystem = service_locator::get_sound_system();
-        soundSystem.play(1, 0.1 now how do i do thisf); // Assuming ID 2 is your shoot sound
+    ShootCommand(std::shared_ptr<dae::GameObject> ship)
+        : m_Ship(std::move(ship)) {
     }
+
+    void Execute() override;
+
+private:
+    std::shared_ptr<dae::GameObject> m_Ship;
 };
+
 
 class MoveCommand : public Command
 {

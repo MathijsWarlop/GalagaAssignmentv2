@@ -32,6 +32,13 @@ void Scene::Update(float deltaTime)
 	{
 		object->Update(deltaTime);
 	}
+
+	// Remove all GameObjects that are marked for deletion
+	m_objects.erase(std::remove_if(m_objects.begin(), m_objects.end(),
+		[](const std::shared_ptr<GameObject>& obj) {
+			return obj->IsMarkedForDeletion();
+		}), m_objects.end());
+
 }
 void Scene::FixedUpdate(const float& fixedTimeStep)
 {
@@ -55,4 +62,24 @@ void Scene::Render() const
 		object->Render();
 	}
 }
+
+// Scene.cpp
+void dae::Scene::Cleanup()
+{
+	for (const auto& gameObject : m_objects)
+	{
+		gameObject->RemoveMarkedComponents();
+	}
+
+	// Remove GameObjects marked for deletion
+	m_objects.erase(
+		std::remove_if(m_objects.begin(), m_objects.end(),
+			[](const std::shared_ptr<GameObject>& obj) {
+				return obj->IsMarkedForDeletion();
+			}),
+		m_objects.end());
+}
+
+
+
 

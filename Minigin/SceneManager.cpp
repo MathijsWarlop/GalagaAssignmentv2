@@ -46,3 +46,13 @@ dae::Scene* dae::SceneManager::GetActiveScene()
 	}
 	return nullptr;
 }
+
+
+void dae::SceneManager::Cleanup()
+{
+	for (auto& scene : m_scenes)
+	{
+		scene->Cleanup(); // Implement this in Scene
+	}
+}
+

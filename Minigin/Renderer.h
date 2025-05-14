@@ -23,6 +23,17 @@ namespace dae
 
 		void RenderTexture(const Texture2D& texture, float x, float y) const;
 		void RenderTexture(const Texture2D& texture, float x, float y, float width, float height) const;
+		void RenderTexture(const Texture2D& texture, float x, float y, float width, float height, const SDL_Rect* srcRect) const
+		{
+			SDL_Rect dst{};
+			dst.x = static_cast<int>(x);
+			dst.y = static_cast<int>(y);
+			dst.w = static_cast<int>(width);
+			dst.h = static_cast<int>(height);
+
+			SDL_RenderCopy(GetSDLRenderer(), texture.GetSDLTexture(), srcRect, &dst);
+		}
+
 
 		//void RegisterGuiComponent(const GuiComponent* guiComponent);
 		//void UnregisterGuiComponent(const GuiComponent* guiComponent);

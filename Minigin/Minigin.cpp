@@ -17,13 +17,9 @@
 #include "FPSCounterComponent.h"
 #include "TextRendererComponent.h"
 #include "CircularMovementComponent.h"
-#include "HealthComponent.h"
-#include "HealthObserver.h"
-#include "ScoreComponent.h"
-#include "ScoreObserver.h"
-#include "AchievementObserver.h"
+//#include "AchievementObserver.h"
 #include "Command.h"
-#include "Commands.h"
+//#include "Commands.h"
 #include <steam_api.h>
 
 SDL_Window* g_window{};

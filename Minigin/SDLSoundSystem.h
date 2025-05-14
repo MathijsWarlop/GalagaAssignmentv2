@@ -4,6 +4,7 @@
 #include <iostream>
 #include <thread>
 #include <chrono>
+#include <mutex>
 
 class sdl_sound_system final : public SoundSystem
 {
@@ -61,7 +62,7 @@ public:
 
         auto& sound = it->second;
 
-        std::lock_guard lock(soundMutex);
+        //std::lock_guard lock(soundMutex);
         activeSounds.push_back(PlayingSound{
             sound.originalBuffer,
             sound.originalLength,
@@ -116,7 +117,7 @@ private:
         auto* system = static_cast<sdl_sound_system*>(userdata);
         SDL_memset(stream, 0, len);
 
-        std::lock_guard lock(system->soundMutex);
+        //std::lock_guard lock(system->soundMutex);
 
         for (auto it = system->activeSounds.begin(); it != system->activeSounds.end(); ) {
             auto& sound = *it;

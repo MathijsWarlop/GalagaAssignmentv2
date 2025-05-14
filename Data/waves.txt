@@ -1,0 +1,33 @@
+{
+  "waves": [
+    {
+      "totalDuration": 3.5,
+      "rows": [
+        {
+          "enemyCount": 8,
+          "startingPosition": { "x": 200.0, "y": 30.0 },
+          "spacing": { "x": 45.0, "y": 0.0 },
+          "sprite": "Baddie1-Idle.png",
+          "health": 20,
+          "enemyType": "Boss"
+        },
+        {
+          "enemyCount": 10,
+          "startingPosition": { "x": 150.0, "y": 75.0 },
+          "spacing": { "x": 40.0, "y": 0.0 },
+          "sprite": "Baddie3-Idle.png",
+          "health": 10,
+          "enemyType": "Butterfly"
+        },
+        {
+          "enemyCount": 10,
+          "startingPosition": { "x": 150.0, "y": 120.0 },
+          "spacing": { "x": 40.0, "y": 0.0 },
+          "sprite": "Baddie2-Idle.png",
+          "health": 10,
+          "enemyType": "Bee"
+        }
+      ]
+    }
+  ]
+}

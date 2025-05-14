@@ -18,6 +18,9 @@ namespace dae
 		void Render();
 		dae::Scene* GetActiveScene();
 
+		void Cleanup();
+
+
 	private:
 		friend class Singleton<SceneManager>;
 		SceneManager() = default;

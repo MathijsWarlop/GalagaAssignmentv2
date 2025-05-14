@@ -16,6 +16,20 @@ namespace dae
 		void FixedUpdate(const float& fixedTimeStep);
 		void LateUpdate();
 		void Render() const;
+		void Cleanup();
+
+		
+
+		void SetPlayer(std::shared_ptr<GameObject> player)
+		{
+			m_Player = player;
+		}
+
+		std::shared_ptr<GameObject> GetPlayer() const
+		{
+			return m_Player;
+		}
+
 
 		~Scene();
 		Scene(const Scene& other) = delete;
@@ -25,6 +39,7 @@ namespace dae
 
 	private: 
 		explicit Scene(const std::string& name);
+		std::shared_ptr<GameObject> m_Player;
 
 		std::string m_name;
 		std::vector < std::shared_ptr<GameObject>> m_objects{};

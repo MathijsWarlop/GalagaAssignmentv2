@@ -37,35 +37,40 @@ namespace dae
                 return false;
             }
 
-            if (e.type == SDL_KEYDOWN || e.type == SDL_KEYUP)
+            if (e.type == SDL_KEYDOWN)
             {
-                int key = e.key.keysym.scancode;
-                bool isPressed = (e.type == SDL_KEYDOWN);
-
-                if (isPressed)
+                if (e.key.repeat == 0) // Only trigger on initial press
                 {
-                    if (!m_KeyStates[key]) // Only add the key if it's not already held down
+                    int key = e.key.keysym.scancode;
+                    bool isPressed = true;
+
+                    if (!m_KeyStates[key])
                     {
-                        m_HeldKeys.insert(key); 
-                        //std::cout << "Key " << key << " is pressed." << std::endl;
+                        m_HeldKeys.insert(key);
                     }
                     if (m_PressCommands[key]) {
                         m_PressCommands[key]->Execute();
                     }
+
+                    m_KeyStates[key] = isPressed;
                 }
-                else
+            }
+            else if (e.type == SDL_KEYUP)
+            {
+                int key = e.key.keysym.scancode;
+                bool isPressed = false;
+
+                if (m_KeyStates[key])
                 {
-                    if (m_KeyStates[key]) // Only remove the key if it was previously held down
-                    {
-                        m_HeldKeys.erase(key); 
-                        //std::cout << "Key " << key << " is released." << std::endl;
-                    }
-                    if (m_ReleaseCommands[key]) {
-                        m_ReleaseCommands[key]->Execute();
-                    }
+                    m_HeldKeys.erase(key);
                 }
+                if (m_ReleaseCommands[key]) {
+                    m_ReleaseCommands[key]->Execute();
+                }
+
                 m_KeyStates[key] = isPressed;
             }
+
         }
 
         // HOLD IMPUTS CONTROLLERS

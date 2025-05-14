@@ -19,12 +19,42 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="BeeAttackState.cpp" />
+    <ClCompile Include="CollisionSystem.cpp" />
+    <ClCompile Include="Commands.cpp" />
+    <ClCompile Include="EnemyAiComponent.cpp" />
     <ClCompile Include="Main.cpp" />
+    <ClCompile Include="ScrollingBackgroundComponent.cpp" />
+    <ClCompile Include="WaveManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Minigin\Commands.h" />
+    <ClInclude Include="..\Minigin\HealthComponent.h" />
     <ClInclude Include="..\Minigin\HealthObserver.h" />
     <ClInclude Include="..\Minigin\ScoreObserver.h" />
+    <ClInclude Include="BeeAttackState.h" />
+    <ClInclude Include="BezierCurve.h" />
+    <ClInclude Include="BezierPath.h" />
+    <ClInclude Include="BezierPathState.h" />
+    <ClInclude Include="BulletComponent.h" />
+    <ClInclude Include="CollisionSystem.h" />
+    <ClInclude Include="CollisionSystemUpdaterComponent.h" />
+    <ClInclude Include="EnemyAIComponent.h" />
+    <ClInclude Include="EnemyState.h" />
+    <ClInclude Include="Formation.h" />
+    <ClInclude Include="HoveringState.h" />
+    <ClInclude Include="ScrollingBackgroundComponent.h" />
+    <ClInclude Include="SelfDestructComponent.h" />
+    <ClInclude Include="TractorBeamState.h" />
+    <ClInclude Include="VisualEffectManager.h" />
+    <ClInclude Include="WaveController.h" />
+    <ClInclude Include="WaveData.h" />
+    <ClInclude Include="WaveManager.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Minigin\Minigin.vcxproj">
+      <Project>{41b0ec47-d48c-4b0f-951b-d98595ffae0a}</Project>
+    </ProjectReference>
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
@@ -83,20 +113,24 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
-    <LibraryPath>$(solutionDir)Minigin\$(platform)\$(configuration)\;$(LibraryPath)</LibraryPath>
+    <LibraryPath>$(solutionDir)Minigin\$(platform)\$(configuration)\;$(ProjectDir)\3rdParty;$(LibraryPath)</LibraryPath>
     <OutDir>$(SolutionDir)$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(Platform)\$(Configuration)\</IntDir>
+    <IncludePath>$(ProjectDir)\3rdParty;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
-    <LibraryPath>$(solutionDir)Minigin\$(platform)\$(configuration)\;$(LibraryPath)</LibraryPath>
+    <LibraryPath>$(solutionDir)Minigin\$(platform)\$(configuration)\;$(ProjectDir)\3rdParty;$(LibraryPath)</LibraryPath>
     <OutDir>$(SolutionDir)$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(Platform)\$(Configuration)\</IntDir>
+    <IncludePath>$(ProjectDir)\3rdParty;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
-    <LibraryPath>$(solutionDir)Minigin\$(platform)\$(configuration)\;$(LibraryPath)</LibraryPath>
+    <LibraryPath>$(solutionDir)Minigin\$(platform)\$(configuration)\;$(ProjectDir)\3rdParty;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(ProjectDir)\3rdParty;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
-    <LibraryPath>$(solutionDir)Minigin\$(platform)\$(configuration)\;$(LibraryPath)</LibraryPath>
+    <LibraryPath>$(solutionDir)Minigin\$(platform)\$(configuration)\;$(ProjectDir)\3rdParty;$(LibraryPath)</LibraryPath>
+    <IncludePath>$(ProjectDir)\3rdParty;$(IncludePath)</IncludePath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
