@@ -1,3 +1,4 @@
+
 #include "InputManager.h"
 #include "backends/imgui_impl_sdl2.h"
 #include <iostream>
@@ -95,9 +96,9 @@ namespace dae
     {
         if (isControllerButton)
         {
-            // GET A WARNING WHEN LOOPING OVER EVERY CONTROLLER, CANT MOVE TO MULTIPLE CUZ ITS AN UNIQUE POINTER
             if (!m_controllers.empty() && m_controllers[0] != nullptr)
             {
+                //std::cout << "Binding command to button: " << button << "\n";
                 m_controllers[0]->BindCommand(button,
                     std::move(pressCommand),
                     std::move(holdCommand),
@@ -107,6 +108,7 @@ namespace dae
         }
         else
         {
+
             if (pressCommand)
                 m_PressCommands[button] = std::move(pressCommand);
             if (holdCommand)
@@ -115,6 +117,20 @@ namespace dae
                 m_ReleaseCommands[button] = std::move(releaseCommand);
         }
     }
+
+    void InputManager::ClearBindings()
+    {
+        m_PressCommands.clear();
+        m_HoldCommands.clear();
+        m_ReleaseCommands.clear();
+        m_HeldKeys.clear();
+
+        for (auto& controller : m_controllers)
+        {
+            controller->ClearBindings();
+        }
+    }
+
 
     void InputManager::UnbindCommand(int button, bool isControllerButton)
     {

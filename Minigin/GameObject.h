@@ -120,26 +120,26 @@ namespace dae
             return false;
         }
 
-        void MarkForDeletion() { m_MarkedForDeletion = true; }
-        bool IsMarkedForDeletion() const { return m_MarkedForDeletion; }
-        void RemoveMarkedComponents();
-
-        bool IsChild(GameObject* potentialChild) const;
-        const std::vector<GameObject*>& GetChildren() const;
+        void MarkForDeletion();
+        bool IsMarkedForDeletion() const;
+        //void RemoveMarkedComponents();
+        //m_markedForDeletion
+        bool IsChild(GameObject* child) const;
+        const std::vector<std::unique_ptr<GameObject>>& GetChildren() const;
         GameObject* GetParent() const;
         void SetParent(GameObject* parent);
 
         void SetTag(ObjectTag tag) { m_Tag = tag; }
         ObjectTag GetTag() const { return m_Tag; }
-
+        bool m_MarkedForDeletion{ false };
     private:
         std::vector<std::unique_ptr<BaseComponent>> m_components;
         Transform m_transform{};
         std::shared_ptr<Texture2D> m_texture;
-        bool m_MarkedForDeletion{ false };
+        
 
         GameObject* m_parent{ nullptr };
-        std::vector<GameObject*> m_children;
+        std::vector<std::unique_ptr<GameObject>> m_children;
 
         bool m_isDirty{ true };
         glm::vec3 m_worldPosition{ 0.0f };

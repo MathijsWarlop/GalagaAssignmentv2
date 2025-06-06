@@ -1,4 +1,5 @@
 #pragma once
+#include "GameObject.h"
 #include "SceneManager.h"
 
 namespace dae
@@ -8,8 +9,8 @@ namespace dae
 	{
 		friend Scene& SceneManager::CreateScene(const std::string& name);
 	public:
-		void Add(std::shared_ptr<GameObject> object);
-		void Remove(std::shared_ptr<GameObject> object);
+		void Add(std::unique_ptr<GameObject> object);
+		void Remove(GameObject* object);
 		void RemoveAll();
 
 		void Update(float deltaTime);
@@ -18,18 +19,17 @@ namespace dae
 		void Render() const;
 		void Cleanup();
 
-		
-
-		void SetPlayer(std::shared_ptr<GameObject> player)
+		void SetPlayer(GameObject* player)
 		{
 			m_Player = player;
 		}
 
-		std::shared_ptr<GameObject> GetPlayer() const
+		GameObject* GetPlayer() const
 		{
 			return m_Player;
 		}
 
+		const std::string& GetName() const { return m_name; };
 
 		~Scene();
 		Scene(const Scene& other) = delete;
@@ -37,14 +37,13 @@ namespace dae
 		Scene& operator=(const Scene& other) = delete;
 		Scene& operator=(Scene&& other) = delete;
 
-	private: 
 		explicit Scene(const std::string& name);
-		std::shared_ptr<GameObject> m_Player;
 
+	private:
 		std::string m_name;
-		std::vector < std::shared_ptr<GameObject>> m_objects{};
+		GameObject* m_Player = nullptr; // non-owning raw pointer
 
-		static unsigned int m_idCounter; 
+		std::vector<std::unique_ptr<GameObject>> m_objects{};
+		static unsigned int m_idCounter;
 	};
-
 }

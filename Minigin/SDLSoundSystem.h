@@ -62,12 +62,15 @@ public:
 
         auto& sound = it->second;
 
-        //std::lock_guard lock(soundMutex);
+        Uint8* clonedBuffer = new Uint8[sound.originalLength];
+        std::memcpy(clonedBuffer, sound.originalBuffer, sound.originalLength);
+
         activeSounds.push_back(PlayingSound{
-            sound.originalBuffer,
+            clonedBuffer,
             sound.originalLength,
             volume
             });
+
 
         SDL_PauseAudioDevice(audioDevice, 0);
     }
@@ -123,19 +126,27 @@ private:
             auto& sound = *it;
             int toCopy = std::min(len, static_cast<int>(sound.length));
 
-            for (int i = 0; i < toCopy; i += 2) {
-                Sint16 sample = *(Sint16*)(sound.buffer + i);
-                sample = static_cast<Sint16>(sample * sound.volume);
+            for (int i = 0; i < toCopy; i += 4) // 4 bytes = 2 samples (L + R)
+            {
+                Sint16* srcSampleLeft = (Sint16*)(sound.buffer + i);
+                Sint16* srcSampleRight = (Sint16*)(sound.buffer + i + 2);
 
-                Sint16* dst = (Sint16*)(stream + i);
-                Sint32 mixed = *dst + sample;
+                Sint16* dstSampleLeft = (Sint16*)(stream + i);
+                Sint16* dstSampleRight = (Sint16*)(stream + i + 2);
 
-                // Clamp to valid 16-bit range
-                if (mixed > INT16_MAX) mixed = INT16_MAX;
-                if (mixed < INT16_MIN) mixed = INT16_MIN;
+                // Apply volume and mix left channel
+                Sint32 mixedLeft = *dstSampleLeft + static_cast<Sint16>((*srcSampleLeft) * sound.volume);
+                if (mixedLeft > INT16_MAX) mixedLeft = INT16_MAX;
+                if (mixedLeft < INT16_MIN) mixedLeft = INT16_MIN;
+                *dstSampleLeft = static_cast<Sint16>(mixedLeft);
 
-                *dst = static_cast<Sint16>(mixed);
+                // Apply volume and mix right channel
+                Sint32 mixedRight = *dstSampleRight + static_cast<Sint16>((*srcSampleRight) * sound.volume);
+                if (mixedRight > INT16_MAX) mixedRight = INT16_MAX;
+                if (mixedRight < INT16_MIN) mixedRight = INT16_MIN;
+                *dstSampleRight = static_cast<Sint16>(mixedRight);
             }
+
 
             sound.buffer += toCopy;
             sound.length -= toCopy;

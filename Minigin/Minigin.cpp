@@ -121,6 +121,7 @@ void dae::Minigin::Run(const std::function<void()>& load)
 		}
 
 		sceneManager.Update(delta_time);
+		sceneManager.LateUpdate();
 		renderer.Render();
 
 		SteamAPI_RunCallbacks();

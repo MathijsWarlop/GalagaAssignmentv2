@@ -1,6 +1,7 @@
+#include "GameObject.h"
 #include "SpriteSheetComponent.h"
 #include "Renderer.h"
-#include "GameObject.h"
+
 #include "ResourceManager.h"
 #include "Texture2D.h"
 
@@ -24,9 +25,35 @@ namespace dae
 		if (m_ElapsedTime >= m_FrameTime)
 		{
 			m_ElapsedTime -= m_FrameTime;
-			m_CurrentFrame = (m_CurrentFrame + 1) % m_TotalFrames;
+
+			if (m_PingPong)
+			{
+				if (m_PlayBackward)
+				{
+					--m_CurrentFrame;
+					if (m_CurrentFrame <= 0)
+					{
+						m_CurrentFrame = 0;
+						m_PlayBackward = false;
+					}
+				}
+				else
+				{
+					++m_CurrentFrame;
+					if (m_CurrentFrame >= m_TotalFrames - 1)
+					{
+						m_CurrentFrame = m_TotalFrames - 1;
+						m_PlayBackward = true;
+					}
+				}
+			}
+			else
+			{
+				m_CurrentFrame = (m_CurrentFrame + 1) % m_TotalFrames;
+			}
 		}
 	}
+
 
 	void SpriteSheetComponent::Render() const
 	{
@@ -71,4 +98,11 @@ namespace dae
 		m_FrameHeight = frameHeight;
 		m_TotalFrames = numFrames;
 	}
+
+	void SpriteSheetComponent::SetPingPong(bool enabled)
+	{
+		m_PingPong = enabled;
+		m_PlayBackward = false; 
+	}
+
 }

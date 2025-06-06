@@ -18,6 +18,16 @@ public:
         : BaseComponent(pOwner), m_Width(width), m_Height(height), m_OffsetX(offsetX), m_OffsetY(offsetY) {
     }
 
+    void SetSize(float width, float height)
+    {
+        m_Width = width;
+        m_Height = height;
+    }
+    void SetOffset(float offsetX, float offsetY)
+    {
+        m_OffsetX = offsetX;
+        m_OffsetY = offsetY;
+    }
 
     // Deleted copy constructor
     ColliderComponent(const ColliderComponent&) = delete;

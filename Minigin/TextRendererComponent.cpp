@@ -1,3 +1,4 @@
+#include "GameObject.h"
 #include "TextRendererComponent.h"
 #include "Renderer.h"
 #include "ResourceManager.h"
@@ -9,15 +10,15 @@
 std::shared_ptr<dae::Font> dae::TextRendererComponent::m_Font = nullptr;
 
 dae::TextRendererComponent::TextRendererComponent(GameObject* pOwner, const std::string& text, float x, float y)
-    : BaseComponent(pOwner), m_Text(text), m_X(x), m_Y(y)
+    : BaseComponent(pOwner), m_Text(text), m_X(x), m_Y(y), m_Color{ 255,255,255,255 } // white color
 {
     if (!m_Font)  // Load font only once
     {
         m_Font = dae::ResourceManager::GetInstance().LoadFont("Lingua.otf", 16);
     }
     UpdateTexture();
-   
 }
+
 
 void dae::TextRendererComponent::Render() const
 {
@@ -58,7 +59,8 @@ void dae::TextRendererComponent::UpdateTexture()
         return;
     }
 
-    SDL_Color color = { 255, 255, 255, 255 };
+    SDL_Color color = m_Color;  // Use current color here!
+
     SDL_Surface* surf = TTF_RenderText_Blended(m_Font->GetFont(), m_Text.c_str(), color);
     if (!surf)
     {
@@ -77,4 +79,13 @@ void dae::TextRendererComponent::UpdateTexture()
 
     m_TextTexture = std::make_shared<Texture2D>(texture);
     m_NeedsUpdate = false;
+}
+
+void dae::TextRendererComponent::SetColor(const SDL_Color& color)
+{
+    if (m_Color.r != color.r || m_Color.g != color.g || m_Color.b != color.b || m_Color.a != color.a)
+    {
+        m_Color = color;
+        m_NeedsUpdate = true;
+    }
 }

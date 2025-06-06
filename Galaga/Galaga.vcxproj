@@ -20,15 +20,20 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="BeeAttackState.cpp" />
+    <ClCompile Include="BossAttackState.cpp" />
+    <ClCompile Include="ButterflyAttackState.cpp" />
     <ClCompile Include="CollisionSystem.cpp" />
     <ClCompile Include="Commands.cpp" />
     <ClCompile Include="EnemyAiComponent.cpp" />
     <ClCompile Include="Main.cpp" />
+    <ClCompile Include="PlayerBeamAttackComponent.cpp" />
+    <ClCompile Include="SceneLoaders.cpp" />
     <ClCompile Include="ScrollingBackgroundComponent.cpp" />
     <ClCompile Include="WaveManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Minigin\Commands.h" />
+    <ClInclude Include="..\Minigin\EnemyBulletComponent.h" />
     <ClInclude Include="..\Minigin\HealthComponent.h" />
     <ClInclude Include="..\Minigin\HealthObserver.h" />
     <ClInclude Include="..\Minigin\ScoreObserver.h" />
@@ -37,19 +42,27 @@
     <ClInclude Include="BezierPath.h" />
     <ClInclude Include="BezierPathState.h" />
     <ClInclude Include="BulletComponent.h" />
+    <ClInclude Include="BulletStatsHolderComponent.h" />
+    <ClInclude Include="BulletStatsManager.h" />
+    <ClInclude Include="ButterflyAttackState.h" />
     <ClInclude Include="CollisionSystem.h" />
     <ClInclude Include="CollisionSystemUpdaterComponent.h" />
     <ClInclude Include="EnemyAIComponent.h" />
     <ClInclude Include="EnemyState.h" />
     <ClInclude Include="Formation.h" />
     <ClInclude Include="HoveringState.h" />
+    <ClInclude Include="MenuSelectionComponent.h" />
+    <ClInclude Include="PlayerBeamAttackComponent.h" />
+    <ClInclude Include="SceneLoaders.h" />
     <ClInclude Include="ScrollingBackgroundComponent.h" />
     <ClInclude Include="SelfDestructComponent.h" />
-    <ClInclude Include="TractorBeamState.h" />
+    <ClInclude Include="BossAttackState.h" />
+    <ClInclude Include="VisualEffectFlushComponent.h" />
     <ClInclude Include="VisualEffectManager.h" />
     <ClInclude Include="WaveController.h" />
     <ClInclude Include="WaveData.h" />
     <ClInclude Include="WaveManager.h" />
+    <ClInclude Include="WaveManagerComponent.h" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Minigin\Minigin.vcxproj">

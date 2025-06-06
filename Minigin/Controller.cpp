@@ -1,5 +1,7 @@
 #include "Controller.h"
 #include <iostream>
+#include <unordered_set>
+
 
 Controller::Controller(int index)
     : m_Index(index), m_Controller(nullptr)
@@ -32,40 +34,35 @@ void Controller::ProcessInput()
 
     SDL_GameControllerUpdate();  
 
-    for (const auto& [button, _] : m_PressCommands)
+    std::unordered_set<int> allButtons;
+    for (const auto& [button, _] : m_PressCommands)   allButtons.insert(button);
+    for (const auto& [button, _] : m_HoldCommands)    allButtons.insert(button);
+    for (const auto& [button, _] : m_ReleaseCommands) allButtons.insert(button);
+
+    for (int button : allButtons)
     {
         bool isPressed = SDL_GameControllerGetButton(m_Controller, static_cast<SDL_GameControllerButton>(button));
         bool wasPressed = m_PreviousButtonStates[button];
 
-        // Debugging: Output the state of the button
-        //std::cout << "Button " << button << " is " << (isPressed ? "pressed" : "not pressed")
-        //    << ", was " << (wasPressed ? "pressed" : "not pressed") << std::endl;
-
-        if (isPressed && !wasPressed)  // Button just pressed
+        if (isPressed && !wasPressed)
         {
-            if (m_PressCommands[button]) {
+            if (m_PressCommands.contains(button) && m_PressCommands[button])
                 m_PressCommands[button]->Execute();
-                //std::cout << "Press command executed!" << std::endl;
-            }
         }
-        else if (isPressed && wasPressed)  // Button held
+        else if (isPressed && wasPressed)
         {
-            if (m_HoldCommands[button]) {
+            if (m_HoldCommands.contains(button) && m_HoldCommands[button])
                 m_HoldCommands[button]->Execute();
-               // std::cout << "Hold command executed!" << std::endl;
-            }
         }
-        else if (!isPressed && wasPressed)  // Button released
+        else if (!isPressed && wasPressed)
         {
-            if (m_ReleaseCommands[button]) {
+            if (m_ReleaseCommands.contains(button) && m_ReleaseCommands[button])
                 m_ReleaseCommands[button]->Execute();
-                //std::cout << "Release command executed!" << std::endl;
-            }
         }
 
-        // Update the previous state
         m_PreviousButtonStates[button] = isPressed;
     }
+
 }
 
 void Controller::BindCommand(int button, std::unique_ptr<Command> pressCommand,

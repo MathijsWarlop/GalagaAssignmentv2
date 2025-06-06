@@ -18,8 +18,13 @@ namespace dae
 		void SetFrame(int frameIndex);
 		void SetOffset(const float x, const float y);
 
+		int GetCurrentFrame() const { return m_CurrentFrame; }
+		int GetTotalFrames() const { return m_TotalFrames; }
+
 		void ChangeSpriteSheet(const std::string& newTexturePath, int frameWidth, int frameHeight, int numFrames);
 		void SetScale(float scale) { m_Scale = scale; }
+		void SetPingPong(bool enabled);
+
 	private:
 		std::shared_ptr<Texture2D> m_Texture;
 		int m_FrameWidth;
@@ -33,6 +38,8 @@ namespace dae
 
 		float m_Scale = 1.0f;
 		
+		bool m_PlayBackward = false;
+		bool m_PingPong = false;
 
 	};
 }

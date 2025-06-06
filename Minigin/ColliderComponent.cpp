@@ -1,5 +1,6 @@
-#include "ColliderComponent.h"
 #include "GameObject.h"
+#include "ColliderComponent.h"
+
 #include <SDL.h>
 #include "Renderer.h" 
 

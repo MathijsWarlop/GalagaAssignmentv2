@@ -1,30 +1,139 @@
 #include "WaveManager.h"
 #include "Formation.h"
 #include "BezierPath.h"
-
 #include "json.hpp"
-
 #include <fstream>
 #include <iostream>
+#include <random>
+#include "ResourceManager.h"
+#include "BeeAttackState.h"
+#include "ButterflyAttackState.h"
+#include "BossAttackState.h"
+//scene
+
+// Put this at the top of your function (or as a static local to avoid re-seeding each call)
+static std::mt19937 rng(std::random_device{}());
+std::uniform_real_distribution<float> dist(0.0f, 1.0f);
+
+float chance = dist(rng);
+
 
 void WaveManager::Initialize(dae::Scene& scene)
 {
     // First wave at start
     scene; //to avoid the warning, romove this line later
     SpawnWave(0);
+   
+}
+
+void WaveManager::UpdateWaveMovement(float deltaTime)
+{
+    float moveAmount = m_WaveMoveSpeed * deltaTime;
+    m_CurrentWaveOffset += moveAmount * m_WaveMoveDirection;
+
+    // Reverse direction if limits are reached
+    if (std::abs(m_CurrentWaveOffset) >= m_WaveMoveRange)
+    {
+        m_CurrentWaveOffset = glm::clamp(m_CurrentWaveOffset, -m_WaveMoveRange, m_WaveMoveRange);
+        m_WaveMoveDirection *= -1.0f;
+    }
+
+    // Apply horizontal offset to all ready-hovering enemies
+    for (auto* ai : m_SpawnedEnemies)
+    {
+        if (!ai || ai->GetOwner()->IsMarkedForDeletion())
+            continue;
+
+        if (ai->IsInState<HoveringState>())
+        {
+            HoveringState* hovering = dynamic_cast<HoveringState*>(ai->GetCurrentState());
+            if (hovering && hovering->IsReady())
+            {
+                glm::vec2 originalPos = ai->GetFormationTarget(); // The fixed formation point
+                glm::vec2 offsetPos = originalPos + glm::vec2(m_CurrentWaveOffset, 0.0f);
+                ai->GetOwner()->SetPosition(offsetPos.x, offsetPos.y);
+            }
+        }
+    }
+}
+
+void WaveManager::LateUpdate()
+{
+    //std::cout << "called";
+    // Remove all nullptr or deleted enemies (where owner GameObject is marked for deletion)
+    m_SpawnedEnemies.erase(
+        std::remove_if(m_SpawnedEnemies.begin(), m_SpawnedEnemies.end(),
+            [](EnemyAIComponent* ai)
+            {
+                return !ai || !ai->GetOwner() || ai->GetOwner()->IsMarkedForDeletion();
+            }),
+        m_SpawnedEnemies.end());
+
+    // If all enemies are gone after cleanup, spawn the next wave
+    if (m_SpawnedEnemies.empty())
+    {
+        ++m_CurrentWaveIndex;
+        SpawnWave(m_CurrentWaveIndex);
+    }
+}
+
+void WaveManager::Update(float deltaTime)
+{
+    m_AttackTimer += deltaTime;
+
+    // Move hovering enemies left/right
+    //UpdateWaveMovement(deltaTime);
+
+    // Clean up deleted enemies
+    //m_SpawnedEnemies.erase(
+    //    std::remove_if(m_SpawnedEnemies.begin(), m_SpawnedEnemies.end(),
+    //        [](EnemyAIComponent* ai)
+    //        {
+    //            return !ai || ai->GetOwner()->IsMarkedForDeletion();
+    //        }),
+    //    m_SpawnedEnemies.end());
+    //
+    //// If all enemies are gone, load the next wave
+    //if (m_SpawnedEnemies.empty())
+    //{
+    //    ++m_CurrentWaveIndex;
+    //    SpawnWave(m_CurrentWaveIndex);
+    //    return;
+    //}
+
+    if (m_AttackTimer >= m_AttackInterval)
+    {
+        m_AttackTimer = 0.0f;
+        TriggerRandomAttacks();
+    }
 }
 
 void WaveManager::SpawnWave(int waveNumber)
 {
+
+    m_SpawnedEnemies.clear();
+
     // Load the wave data from the level file
     nlohmann::json levelData;
-    std::ifstream file("C:/Prog4/Github/GalagaAssignment/Data/waves.txt"); // Adjust this to match your file path
+    //m_FilePath = dae::ResourceManager::GetInstance().GetFilePath();
+    //std::filesystem::path fullPath = m_FilePath / "waves.txt";
+    //std::cout << fullPath << std::endl;
+    std::ifstream file("../Data/waves.txt");
     if (!file.is_open())
     {
-        std::cerr << "Failed to open level file: data/waves.txt" << std::endl;
+        std::cerr << "Failed to open level file: waves.txt" << std::endl;
         return;
     }
     file >> levelData;
+    if (waveNumber >= static_cast<int>(levelData["waves"].size()))
+    {
+        std::cout << "resetting waves!" << std::endl;
+        m_CurrentWaveIndex = 0;
+        //SpawnWave(m_CurrentWaveIndex); recursive 
+        return;
+    }
+
+ 
 
     // Get the wave data
     const auto& waveData = levelData["waves"][waveNumber];
@@ -34,52 +143,84 @@ void WaveManager::SpawnWave(int waveNumber)
 
     for (const auto& row : waveData["rows"])
     {
-        // Create a BezierPath for this row
         auto path = std::make_shared<BezierPath>();
-        path->AddCurve(BezierCurve({ 250, -100 }, { 250, 0 }, { 350, 100 }, { 250, 200 })); // Adjust based on row data
-        path->AddCurve(BezierCurve({ 250, 200 }, { 150, 300 }, { 250, 300 }, { 250, 150 }));
 
-        Formation formation(row["enemyCount"], 1, glm::vec2(row["startingPosition"]["x"], row["startingPosition"]["y"]), 40.0f, 45.0f);
+        if (row.contains("introCurves"))
+        {
+            for (const auto& curvePoints : row["introCurves"])
+            {
+                if (curvePoints.contains("p0") && curvePoints.contains("p1") &&
+                    curvePoints.contains("p2") && curvePoints.contains("p3"))
+                {
+                    glm::vec2 p0(curvePoints["p0"]["x"], curvePoints["p0"]["y"]);
+                    glm::vec2 p1(curvePoints["p1"]["x"], curvePoints["p1"]["y"]);
+                    glm::vec2 p2(curvePoints["p2"]["x"], curvePoints["p2"]["y"]);
+                    glm::vec2 p3(curvePoints["p3"]["x"], curvePoints["p3"]["y"]);
+
+                    path->AddCurve(BezierCurve(p0, p1, p2, p3));
+                }
+                else
+                {
+                    std::cerr << "Invalid curve: missing control points\n";
+                }
+            }
+        }
+
+        else
+        {
+            std::cerr << "No bezier path provided for a row. Falling back to default.\n";
+            // Optional fallback curve
+            path->AddCurve(BezierCurve({ 250, -100 }, { 250, 0 }, { 350, 100 }, { 250, 200 }));
+        }
+
+        float spacingX = row["spacing"]["x"];
+        float spacingY = row["spacing"]["y"];
+        Formation formation(row["enemyCount"], 1,
+            glm::vec2(row["startingPosition"]["x"], row["startingPosition"]["y"]),
+            spacingX, spacingY);
+
 
         // Spawn enemies for this row
         for (int i = 0; i < formation.GetCount(); ++i)
         {
             glm::vec2 pos = formation.GetPosition(i);
-            auto enemy = std::make_shared<dae::GameObject>();
+
+            // Create unique_ptr, since Scene owns GameObjects now
+            auto enemy = std::make_unique<dae::GameObject>();
             enemy->SetPosition(pos.x, pos.y);
             enemy->SetTag(ObjectTag::Enemy);
 
-            // Load sprite and health from row data
+            // Add components to the enemy
             auto* sprite = enemy->AddComponent<dae::SpriteSheetComponent>(row["sprite"], 16, 16, 2, 0.9f);
-            sprite->SetScale(2.0f); 
-            
+            sprite->SetScale(2.0f);
 
             enemy->AddComponent<dae::HealthComponent>(row["health"]);
             enemy->AddComponent<ColliderComponent>(32.f, 32.f);
 
-            // Setup the AI
             auto ai = enemy->AddComponent<EnemyAIComponent>();
-			if (row["enemyType"] == "Bee")
-				ai->SetEnemyType(EnemyType::Bee);
-			else if (row["enemyType"] == "Butterfly")
-				ai->SetEnemyType(EnemyType::Butterfly);
-			else if (row["enemyType"] == "Boss")
-				ai->SetEnemyType(EnemyType::Boss);
-            ai->SetFormationTarget(pos, i); // Set the formation target for AI
+            if (row["enemyType"] == "Bee")
+                ai->SetEnemyType(EnemyType::Bee);
+            else if (row["enemyType"] == "Butterfly")
+                ai->SetEnemyType(EnemyType::Butterfly);
+            else if (row["enemyType"] == "Boss")
+                ai->SetEnemyType(EnemyType::Boss);
+            ai->SetFormationTarget(pos, i);
 
-            // Stagger spawn times with a small offset
             float timeOffset = i * 0.2f;
             ai->StartBezierEntry(path, totalDuration, timeOffset, pos);
 
-            // Add to the scene and collision system
-            dae::SceneManager::GetInstance().GetActiveScene()->Add(enemy);
-            CollisionSystem::GetInstance().AddGameObject(enemy.get());
+            m_SpawnedEnemies.push_back(ai);  // store raw pointer to AI component
+
+            // Add enemy to scene and collision system
+            // Get raw pointer first before moving unique_ptr
+            dae::GameObject* rawEnemyPtr = enemy.get();
+
+            dae::SceneManager::GetInstance().GetActiveScene()->Add(std::move(enemy));
+            CollisionSystem::GetInstance().AddGameObject(rawEnemyPtr);
         }
+
     }
 }
-
-
-
 
 
 glm::vec2 WaveManager::GetFormationPosition(int index, int columns)
@@ -95,74 +236,93 @@ glm::vec2 WaveManager::GetFormationPosition(int index, int columns)
     return { startX + col * spacingX, startY + row * spacingY };
 }
 
-//void WaveManager::LoadLevel(const std::string& filename)
-//{
-//    std::ifstream file(filename);
-//    if (!file.is_open())
-//    {
-//        std::cerr << "Failed to open level file: " << filename << std::endl;
-//        return;
-//    }
-//
-//    nlohmann::json levelData;
-//    file >> levelData;
-//
-//    for (const auto& wave : levelData["waves"])
-//    {
-//        WaveData waveData;
-//        waveData.totalDuration = wave["totalDuration"]; // Set total duration for the wave
-//
-//        // Load each row in the wave
-//        for (const auto& row : wave["rows"])
-//        {
-//            RowData rowData;
-//            rowData.enemyCount = row["enemyCount"];
-//            rowData.startingPosition = glm::vec2(row["startingPosition"]["x"], row["startingPosition"]["y"]);
-//            rowData.spacing = glm::vec2(row["spacing"]["x"], row["spacing"]["y"]);
-//            rowData.sprite = row["sprite"];
-//            rowData.health = row["health"];
-//
-//            waveData.rows.push_back(rowData);  // Add the row data to the wave
-//        }
-//
-//        // Now you can spawn enemies based on `waveData`
-//        // For example, you can call another function to handle spawning like `SpawnWaveFromData(waveData)`
-//        SpawnWaveFromData(waveData);
-//    }
-//}
-//void WaveManager::SpawnWaveFromData(const WaveData& waveData)
-//{
-//    // Example of how to spawn enemies based on waveData
-//    auto path = std::make_shared<BezierPath>(); // Create a new BezierPath
-//
-//    // Loop through each row in the wave
-//    for (const auto& row : waveData.rows)
-//    {
-//        for (int i = 0; i < row.enemyCount; ++i)
-//        {
-//            glm::vec2 position = row.startingPosition;
-//            position.x += i * row.spacing.x;
-//            position.y += i * row.spacing.y;
-//
-//            // Create the enemy object and spawn it
-//            auto enemy = std::make_shared<dae::GameObject>();
-//            enemy->SetPosition(position.x, position.y);
-//            enemy->SetTag(ObjectTag::Enemy);
-//
-//            enemy->AddComponent<dae::SpriteSheetComponent>(row.sprite, 32, 32, 2, 0.9f);
-//            enemy->AddComponent<dae::HealthComponent>(row.health);
-//            enemy->AddComponent<ColliderComponent>(32.f, 32.f);
-//
-//            auto ai = enemy->AddComponent<EnemyAIComponent>();
-//            ai->SetFormationTarget(position, i); // Set the formation target for AI
-//
-//            ai->StartBezierEntry(path, waveData.totalDuration, i * 0.2f, position);
-//
-//            dae::SceneManager::GetInstance().GetActiveScene()->Add(enemy);
-//            CollisionSystem::GetInstance().AddGameObject(enemy.get());
-//        }
-//    }
-//}
+void WaveManager::TriggerRandomAttacks()
+{
+    std::cout << "Triggering random attacks!" << std::endl;
+    std::vector<EnemyAIComponent*> candidates;
+    for (auto* ai : m_SpawnedEnemies)
+    {
+        if (!ai || ai->GetOwner()->IsMarkedForDeletion())
+            continue;
+
+        if (ai->IsInState<HoveringState>())
+        {
+            auto* state = ai->GetCurrentState();
+
+            //std::cout << "[DEBUG] IsInState<HoveringState> returned true.\n";
+            //std::cout << "[DEBUG] typeid(*state).name() = " << typeid(*state).name() << "\n";
+
+            if (auto* hovering = dynamic_cast<HoveringState*>(state))
+            {
+                //std::cout << "[DEBUG] dynamic_cast to HoveringState* succeeded.\n";
+
+                if (hovering->IsReady())
+                {
+                    candidates.push_back(ai);
+                }
+            }
+            else
+            {
+                std::cout << "[ERROR] dynamic_cast to HoveringState* failed.\n";
+            }
+        }
+    }
+
+
+
+    if (candidates.empty())
+        return;
+
+    std::shuffle(candidates.begin(), candidates.end(), std::mt19937{ std::random_device{}() });
+
+    int numToAttack = std::min(m_MaxAttackers, static_cast<int>(candidates.size()));
+    for (int i = 0; i < numToAttack; ++i)
+    {
+        EnemyAIComponent* ai = candidates[i];
+        glm::vec2 targetPosition = GetPlayerPosition(); // Get the player's position
+
+        switch (ai->GetEnemyType())
+        {
+        case EnemyType::Bee:
+            ai->ChangeState(std::make_unique<BeeAttackState>(3.5f));
+            break;
+
+        case EnemyType::Butterfly:
+            ai->ChangeState(std::make_unique<ButterflyAttackState>(2.5f));
+            break;
+
+        case EnemyType::Boss:
+        {
+            float randomChance = dist(rng);
+            if (randomChance < 0.3f)
+            {
+                ai->ChangeState(std::make_unique<ButterflyAttackState>(2.5f));
+            }
+            else
+            {
+                ai->ChangeState(std::make_unique<BossAttackState>(3.5f, targetPosition));
+            }
+            break;
+        }
+        }
+    }
+}
+glm::vec2 WaveManager::GetPlayerPosition() const
+{
+    dae::GameObject* player = dae::SceneManager::GetInstance().GetActiveScene()->GetPlayer(); // raw pointer
+
+    if (player != nullptr)
+    {
+        return player->GetPosition();
+    }
+
+    return glm::vec2(0.0f, 0.0f); // erase
+}
+
+
+
+
+
 
 
 

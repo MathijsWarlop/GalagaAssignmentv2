@@ -25,6 +25,20 @@ namespace dae
             std::unique_ptr<Command> releaseCommand, bool isButton);
 
         void UnbindCommand(int button, bool isControllerButton);
+        void ClearBindings();
+
+        bool IsMouseClicked(float x, float y, float width, float height)
+        {
+            int mouseX, mouseY;
+            Uint32 buttons = SDL_GetMouseState(&mouseX, &mouseY);
+            if (buttons & SDL_BUTTON(SDL_BUTTON_LEFT))
+            {
+                return mouseX >= x && mouseX <= (x + width) &&
+                    mouseY >= y && mouseY <= (y + height);
+            }
+            return false;
+        }
+
 
     private:
         void HandleControllerEvent(int controllerIndex, bool connected);

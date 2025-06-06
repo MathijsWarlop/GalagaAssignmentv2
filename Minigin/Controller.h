@@ -18,6 +18,14 @@ public:
 
     void UnbindCommand(int button);
 
+    void ClearBindings()
+    {
+        m_PressCommands.clear();
+        m_HoldCommands.clear();
+        m_ReleaseCommands.clear();
+    }
+
+
     int GetIndex() const;
     static int GetConnectedControllerCount();
 

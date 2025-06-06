@@ -1,5 +1,6 @@
-#include "Scene.h"
 #include "GameObject.h"
+#include "Scene.h"
+
 
 #include <algorithm>
 
@@ -11,34 +12,36 @@ Scene::Scene(const std::string& name) : m_name(name) {}
 
 Scene::~Scene() = default;
 
-void Scene::Add(std::shared_ptr<GameObject> object)
+void Scene::Add(std::unique_ptr<GameObject> object)
 {
 	m_objects.emplace_back(std::move(object));
 }
 
-void Scene::Remove(std::shared_ptr<GameObject> object)
+void Scene::Remove(GameObject* object)
 {
-	m_objects.erase(std::remove(m_objects.begin(), m_objects.end(), object), m_objects.end());
+	m_objects.erase(std::remove_if(m_objects.begin(), m_objects.end(),
+		[object](const std::unique_ptr<GameObject>& obj) {
+			return obj.get() == object;
+		}), m_objects.end());
+
+	if (m_Player == object)
+		m_Player = nullptr;
 }
 
 void Scene::RemoveAll()
 {
 	m_objects.clear();
+	m_Player = nullptr;
 }
 
 void Scene::Update(float deltaTime)
 {
-	for(auto& object : m_objects)
+	for (auto& object : m_objects)
 	{
 		object->Update(deltaTime);
 	}
 
-	// Remove all GameObjects that are marked for deletion
-	m_objects.erase(std::remove_if(m_objects.begin(), m_objects.end(),
-		[](const std::shared_ptr<GameObject>& obj) {
-			return obj->IsMarkedForDeletion();
-		}), m_objects.end());
-
+	
 }
 void Scene::FixedUpdate(const float& fixedTimeStep)
 {
@@ -46,7 +49,13 @@ void Scene::FixedUpdate(const float& fixedTimeStep)
 	{
 		object->FixedUpdate(fixedTimeStep);
 	}
+	// Remove all GameObjects that are marked for deletion
+	m_objects.erase(std::remove_if(m_objects.begin(), m_objects.end(),
+		[](const std::unique_ptr<GameObject>& obj) {
+			return obj->IsMarkedForDeletion();
+		}), m_objects.end());
 }
+
 void Scene::LateUpdate()
 {
 	for (auto& object : m_objects)
@@ -63,23 +72,17 @@ void Scene::Render() const
 	}
 }
 
-// Scene.cpp
-void dae::Scene::Cleanup()
+void Scene::Cleanup()
 {
-	for (const auto& gameObject : m_objects)
-	{
-		gameObject->RemoveMarkedComponents();
-	}
+	//for (const auto& gameObject : m_objects)
+	//{
+	//	gameObject->RemoveMarkedComponents();
+	//}
 
-	// Remove GameObjects marked for deletion
 	m_objects.erase(
 		std::remove_if(m_objects.begin(), m_objects.end(),
-			[](const std::shared_ptr<GameObject>& obj) {
+			[](const std::unique_ptr<GameObject>& obj) {
 				return obj->IsMarkedForDeletion();
 			}),
 		m_objects.end());
 }
-
-
-
-

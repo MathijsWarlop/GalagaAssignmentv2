@@ -1,5 +1,6 @@
-#include "ScrollingBackgroundComponent.h"
 #include "GameObject.h"
+#include "ScrollingBackgroundComponent.h"
+
 
 dae::ScrollingBackgroundComponent::ScrollingBackgroundComponent(GameObject* pOwner, float scrollSpeed, float textureHeight)
     : BaseComponent(pOwner)

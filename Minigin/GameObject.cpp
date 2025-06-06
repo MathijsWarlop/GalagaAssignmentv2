@@ -5,11 +5,10 @@
 #include <iostream>
 #include "Observer.h"
 
-
 namespace dae
 {
     GameObject::GameObject()
-        : m_parent(nullptr), m_isDirty(true), m_worldPosition(0.0f, 0.0f, 0.0f)
+        : m_parent(nullptr), m_isDirty(true), m_worldPosition(0.0f, 0.0f, 0.0f), m_MarkedForDeletion(false)
     {
     }
 
@@ -18,37 +17,41 @@ namespace dae
         // Detach from parent if this object is a child
         if (m_parent)
         {
-            SetParent(nullptr); // Remove from parent
+            SetParent(nullptr);
         }
 
-        // Clear children
-        for (auto& child : m_children)
-        {
-            child->MarkForDeletion();
-            child->m_parent = nullptr;
-        }
+        // Clear children (should already be deleted in LateUpdate)
         m_children.clear();
 
-        // Clear components
+        // Clear components (should already be deleted in LateUpdate)
         m_components.clear();
     }
 
-    void GameObject::Update(float deltaTime) {
-        for (auto& component : m_components) {
+    void GameObject::Update(float deltaTime)
+    {
+        if (IsMarkedForDeletion())
+            return;
+
+        for (auto& component : m_components)
+        {
             component->Update(deltaTime);
         }
-    }
 
+        for (auto& child : m_children)
+            child->Update(deltaTime);
+
+    }
 
     void GameObject::FixedUpdate(float fixedTimeStep)
     {
-        // Fixed update components
+        if (IsMarkedForDeletion())
+            return;
+
         for (auto& component : m_components)
         {
             component->FixedUpdate(fixedTimeStep);
         }
 
-        // Fixed update children
         for (auto& child : m_children)
         {
             child->FixedUpdate(fixedTimeStep);
@@ -57,7 +60,22 @@ namespace dae
 
     void GameObject::LateUpdate()
     {
-        // Safe to delete components now, after all Updates are done
+        if (IsMarkedForDeletion())
+            return;
+        
+        // Call LateUpdate on all components first
+        for (auto& component : m_components)
+        {
+            component->LateUpdate();
+        }
+        
+        // Then on children
+        for (auto& child : m_children)
+        {
+            child->LateUpdate();
+        }
+
+        // Then delete components marked for deletion
         m_components.erase(
             std::remove_if(m_components.begin(), m_components.end(),
                 [](const std::unique_ptr<BaseComponent>& component) {
@@ -65,45 +83,33 @@ namespace dae
                 }),
             m_components.end());
 
-        // Now do LateUpdate logic
-        //for (auto& component : m_components)
-        //{
-        //    component->LateUpdate();
-        //}
-
-        // Recursively LateUpdate children
-        for (auto& child : m_children)
-        {
-            child->LateUpdate();
-        }
+        // And delete children marked for deletion
+        m_children.erase(
+            std::remove_if(m_children.begin(), m_children.end(),
+                [](const std::unique_ptr<GameObject>& child) {
+                    return child->IsMarkedForDeletion();
+                }),
+            m_children.end());
     }
 
 
-    void GameObject::RemoveMarkedComponents()
-    {
-        m_components.erase(std::remove_if(m_components.begin(), m_components.end(),
-            [](const std::unique_ptr<BaseComponent>& comp) {
-                return comp->IsMarkedForDeletion();
-            }), m_components.end());
-    }
 
     void GameObject::Render() const
     {
-        // Use the world position for rendering
-        const auto& pos = m_worldPosition;
+        if (IsMarkedForDeletion())
+            return;
 
         if (m_texture)
         {
+            const auto& pos = m_worldPosition;
             Renderer::GetInstance().RenderTexture(*m_texture, pos.x, pos.y);
         }
 
-        // Render components
         for (const auto& component : m_components)
         {
             component->Render();
         }
 
-        // Render children
         for (const auto& child : m_children)
         {
             child->Render();
@@ -117,13 +123,8 @@ namespace dae
 
     void GameObject::SetPosition(float x, float y)
     {
-        // Set the local position in the transform
         m_transform.SetPosition(x, y, 0.0f);
-
-        // Update the world position
         UpdateWorldPosition();
-
-        // Mark as dirty to propagate changes to children
         SetDirty();
     }
 
@@ -137,7 +138,6 @@ namespace dae
         m_isDirty = dirty;
         if (dirty)
         {
-            // Mark all children as dirty
             for (auto& child : m_children)
             {
                 child->SetDirty();
@@ -154,94 +154,140 @@ namespace dae
     {
         if (m_parent)
         {
-            // Ensure the parent's world position is up-to-date
             if (m_parent->IsDirty())
             {
                 m_parent->UpdateWorldPosition();
             }
-
-            // Calculate the world position based on the parent's world position and local position
             m_worldPosition = m_parent->m_worldPosition + m_transform.GetPosition();
         }
         else
         {
-            // If there's no parent, the world position is the same as the local position
             m_worldPosition = m_transform.GetPosition();
         }
-
-        // Mark as clean
         m_isDirty = false;
     }
-
     void GameObject::SetParent(GameObject* parent)
     {
         if (parent == this || IsChild(parent))
-        {
-            return; // Invalid parent
-        }
+            return;
 
-        // Store the current world position before changing parents
         glm::vec3 oldWorldPosition = m_worldPosition;
 
-        // Remove from current parent
+        // Remove from old parent
         if (m_parent)
         {
-            auto it = std::find(m_parent->m_children.begin(), m_parent->m_children.end(), this);
-            if (it != m_parent->m_children.end())
+            auto& siblings = m_parent->m_children;
+            auto it = std::find_if(siblings.begin(), siblings.end(),
+                [this](const std::unique_ptr<GameObject>& child)
+                {
+                    return child.get() == this;
+                });
+
+            if (it != siblings.end())
             {
-                m_parent->m_children.erase(it);
+                // Transfer ownership to temporary and erase
+                std::unique_ptr<GameObject> self = std::move(*it);
+                siblings.erase(it);
+
+                m_parent = nullptr; // clear old parent before re-assigning
+                // Attach to new parent, if exists
+                if (parent)
+                {
+                    if (parent->IsDirty())
+                        parent->UpdateWorldPosition();
+
+                    glm::vec3 newLocalPosition = oldWorldPosition - parent->m_worldPosition;
+                    m_transform.SetPosition(newLocalPosition.x, newLocalPosition.y, newLocalPosition.z);
+
+                    parent->m_children.push_back(std::move(self));
+                    self->m_parent = parent; // `self` is still `this`
+                }
+                else
+                {
+                    // Set position to old world pos
+                    m_transform.SetPosition(oldWorldPosition.x, oldWorldPosition.y, oldWorldPosition.z);
+                }
+
+                SetDirty();
+                return; // we're done
             }
         }
 
-        // Set new parent
+        // If we reach here, `this` had no parent
         m_parent = parent;
 
-        // Add to new parent's children
         if (m_parent)
         {
-            m_parent->m_children.push_back(this);
-
-            // Ensure the parent's world position is up-to-date
-            if (m_parent->IsDirty())
-            {
-                m_parent->UpdateWorldPosition();
-            }
-
-            // Calculate the new local position relative to the new parent
-            glm::vec3 newLocalPosition = oldWorldPosition - m_parent->m_worldPosition;
-            m_transform.SetPosition(newLocalPosition.x, newLocalPosition.y, newLocalPosition.z);
-        }
-        else
-        {
-            // If there's no parent, the local position is the same as the world position
-            m_transform.SetPosition(oldWorldPosition.x, oldWorldPosition.y, oldWorldPosition.z);
+            // Since the object was never owned, log error or crash — we don't have a unique_ptr to move in
+            assert(false && "SetParent called on unowned GameObject; you must manage ownership and pass unique_ptr.");
         }
 
-        // Mark as dirty to update world position in the next frame
+        m_transform.SetPosition(oldWorldPosition.x, oldWorldPosition.y, oldWorldPosition.z);
         SetDirty();
     }
+
 
     bool GameObject::IsChild(GameObject* potentialChild) const
     {
         for (const auto& child : m_children)
         {
-            if (child == potentialChild || child->IsChild(potentialChild))
-            {
+            if (child.get() == potentialChild || child->IsChild(potentialChild))
                 return true;
-            }
         }
         return false;
     }
 
-    const std::vector<GameObject*>& GameObject::GetChildren() const
+
+    const std::vector<std::unique_ptr<GameObject>>& GameObject::GetChildren() const
     {
         return m_children;
     }
+
 
     GameObject* GameObject::GetParent() const
     {
         return m_parent;
     }
 
-    
+    void GameObject::MarkForDeletion()
+    {
+        m_MarkedForDeletion = true;
+        // Optionally mark all children for deletion too, if you want cascading deletes
+        for (auto& child : m_children)
+        {
+            child->MarkForDeletion();
+        }
+        // Mark components too
+        for (auto& component : m_components)
+        {
+            component->MarkForDeletion();
+        }
+    }
+
+    bool GameObject::IsMarkedForDeletion() const
+    {
+        return m_MarkedForDeletion;
+    }
+    //void GameObject::RemoveMarkedComponents()
+    //{
+    //    // Remove marked components from this object
+    //    m_components.erase(std::remove_if(m_components.begin(), m_components.end(),
+    //        [](const std::unique_ptr<BaseComponent>& component) {
+    //            return component->IsMarkedForDeletion(); // assuming you have this method
+    //        }), m_components.end());
+    //
+    //    // Recursively remove children marked for deletion
+    //    m_children.erase(std::remove_if(m_children.begin(), m_children.end(),
+    //        [](const std::unique_ptr<GameObject>& child) {
+    //            return child->IsMarkedForDeletion();
+    //        }), m_children.end());
+    //
+    //    // Recursively call on remaining children
+    //    for (auto& child : m_children)
+    //    {
+    //        child->RemoveMarkedComponents();
+    //    }
+    //}
+
+
 }

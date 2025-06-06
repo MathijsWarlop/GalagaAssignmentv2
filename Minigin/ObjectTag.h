@@ -6,6 +6,6 @@ enum class ObjectTag
     Player,
     Enemy,
     Bullet,
-    Wall,
-    // Add more as needed
+    Beam,
+    EnemyBullet
 };

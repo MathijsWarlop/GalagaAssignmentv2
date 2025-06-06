@@ -19,7 +19,8 @@ namespace dae
 
         // Core methods
         virtual void Update(float ) {  } 
-        virtual void FixedUpdate(float fixedTimeStep) { fixedTimeStep; }
+        virtual void FixedUpdate(float ) { ; }
+        virtual void LateUpdate() {};
         virtual void Render() const {}
 
         // Deletion methods

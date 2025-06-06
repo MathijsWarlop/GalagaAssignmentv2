@@ -38,13 +38,15 @@ public:
             m_HasReachedTarget = true;
 
 
-            if (enemy.GetEnemyType() == EnemyType::Bee)
-            {
-                enemy.ChangeState(std::make_unique<BeeAttackState>(2.5f));
-                return; // extra safety
-            }
+            //if (enemy.GetEnemyType() == EnemyType::Bee)
+            //{
+            //    enemy.ChangeState(std::make_unique<BeeAttackState>(2.5f));
+            //    return; // extra safety
+            //}
         }
     }
+    bool IsReady() const { return m_HasReachedTarget; }
+
 
 private:
     glm::vec2 m_TargetPos;

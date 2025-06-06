@@ -39,6 +39,18 @@ public:
         m_FormationTarget = pos;
         m_FormationIndex = index;
     }
+
+    template<typename T>
+    bool IsInState() const
+    {
+        return dynamic_cast<T*>(m_pCurrentState.get()) != nullptr;
+    }
+
+
+
+    EnemyState* GetCurrentState() const { return m_pCurrentState.get(); }
+
+
 private:
     std::unique_ptr<EnemyState> m_pCurrentState;
     float m_Accumulator = 0.0f;

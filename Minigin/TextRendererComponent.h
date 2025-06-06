@@ -19,6 +19,7 @@ namespace dae
         void Update(float deltaTime) override;
         void SetText(const std::string& text);
         void SetPosition(float x, float y);
+        void SetColor(const SDL_Color& color);
 
     private:
         void UpdateTexture(); // Internal helper function
@@ -28,6 +29,7 @@ namespace dae
         static std::shared_ptr<Font> m_Font;  // Static font shared by all instances
         std::shared_ptr<Texture2D> m_TextTexture;
         bool m_NeedsUpdate{ true };
-    
+        SDL_Color m_Color{ 255, 255, 255, 255 }; // default white
+
     };
 }

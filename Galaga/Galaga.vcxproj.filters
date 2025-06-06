@@ -42,6 +42,18 @@
     <ClCompile Include="BeeAttackState.cpp">
       <Filter>Header Files\States</Filter>
     </ClCompile>
+    <ClCompile Include="ButterflyAttackState.cpp">
+      <Filter>Header Files\States</Filter>
+    </ClCompile>
+    <ClCompile Include="BossAttackState.cpp">
+      <Filter>Header Files\States</Filter>
+    </ClCompile>
+    <ClCompile Include="SceneLoaders.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="PlayerBeamAttackComponent.cpp">
+      <Filter>Header Files\Components</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\Minigin\Commands.h">
@@ -86,7 +98,7 @@
     <ClInclude Include="WaveManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="TractorBeamState.h">
+    <ClInclude Include="BossAttackState.h">
       <Filter>Header Files\States</Filter>
     </ClInclude>
     <ClInclude Include="Formation.h">
@@ -109,6 +121,33 @@
     </ClInclude>
     <ClInclude Include="BeeAttackState.h">
       <Filter>Header Files\States</Filter>
+    </ClInclude>
+    <ClInclude Include="WaveManagerComponent.h">
+      <Filter>Header Files\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="ButterflyAttackState.h">
+      <Filter>Header Files\States</Filter>
+    </ClInclude>
+    <ClInclude Include="SceneLoaders.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="MenuSelectionComponent.h">
+      <Filter>Header Files\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="..\Minigin\EnemyBulletComponent.h">
+      <Filter>Header Files\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="PlayerBeamAttackComponent.h">
+      <Filter>Header Files\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="VisualEffectFlushComponent.h">
+      <Filter>Header Files\Components</Filter>
+    </ClInclude>
+    <ClInclude Include="BulletStatsManager.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="BulletStatsHolderComponent.h">
+      <Filter>Header Files\Components</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

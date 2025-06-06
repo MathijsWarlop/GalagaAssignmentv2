@@ -1,7 +1,8 @@
 #pragma once
-#include "FPSCounterComponent.h"
-#include "TextRendererComponent.h"  // Ensure this is included
 #include "GameObject.h"
+#include "FPSCounterComponent.h"
+#include "TextRendererComponent.h" 
+
 
 
 namespace dae
