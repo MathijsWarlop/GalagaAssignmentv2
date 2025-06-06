@@ -34,7 +34,7 @@ namespace dae
 
 
 
-		void Cleanup();
+		//void Cleanup();
 
 
 	private:

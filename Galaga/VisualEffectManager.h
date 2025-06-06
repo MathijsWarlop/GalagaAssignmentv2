@@ -67,13 +67,15 @@ public:
         return beamEffectShared;
     }
 
-    void CleanupTrackedObjects()
+    void LateUpdate()
     {
         std::erase_if(m_TrackedObjects, [](dae::GameObject* obj)
             {
                 return obj == nullptr || obj->IsMarkedForDeletion();
             });
     }
+
+
 
 private:
     VisualEffectManager() = default;

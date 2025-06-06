@@ -39,7 +39,8 @@ namespace dae
             return false;
         }
 
-
+        bool IsKeyDown(int key) const;
+        //bool IsKeyPressed(int key) const;
     private:
         void HandleControllerEvent(int controllerIndex, bool connected);
         std::set<int> m_HeldKeys;

@@ -2,13 +2,14 @@
 #include "Component.h"
 #include "VisualEffectManager.h"
 
-class VisualEffectFlushComponent final : public dae::BaseComponent
+class VisualEffectUpdateComponent final : public dae::BaseComponent
 {
 public:
-    VisualEffectFlushComponent(dae::GameObject* owner) : BaseComponent(owner) {}
+    VisualEffectUpdateComponent(dae::GameObject* owner) : BaseComponent(owner) {}
 
-    void Update(float) override
+    void LateUpdate() override
     {
-        //VisualEffectManager::Get().FlushEffectsToScene();
+        //std::cout << "cout";
+        VisualEffectManager::Get().LateUpdate();
     }
 };

@@ -17,7 +17,7 @@ namespace dae
 		void FixedUpdate(const float& fixedTimeStep);
 		void LateUpdate();
 		void Render() const;
-		void Cleanup();
+		//void Cleanup();
 
 		void SetPlayer(GameObject* player)
 		{

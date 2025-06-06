@@ -96,8 +96,8 @@ namespace dae
 
     void GameObject::Render() const
     {
-        if (IsMarkedForDeletion())
-            return;
+        //if (IsMarkedForDeletion())
+        //   return;
 
         if (m_texture)
         {

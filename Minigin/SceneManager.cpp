@@ -106,11 +106,11 @@ dae::Scene* dae::SceneManager::GetActiveScene()
 }
 
 
-void dae::SceneManager::Cleanup()
-{
-	for (auto& scene : m_scenes)
-	{
-		scene->Cleanup(); // Implement this in Scene
-	}
-}
-
+//void dae::SceneManager::Cleanup()
+//{
+//	for (auto& scene : m_scenes)
+//	{
+//		scene->Cleanup(); // Implement this in Scene
+//	}
+//}
+//

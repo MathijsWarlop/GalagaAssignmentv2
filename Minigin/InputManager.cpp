@@ -148,6 +148,16 @@ namespace dae
             m_ReleaseCommands.erase(button);
         }
     }
+    bool InputManager::IsKeyDown(int key) const
+    {
+        auto it = m_KeyStates.find(key);
+        if (it != m_KeyStates.end())
+            return it->second;
+        return false;
+    }
+
+
+
 
     void InputManager::HandleControllerEvent(int controllerIndex, bool connected)
     {

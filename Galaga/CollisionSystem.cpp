@@ -15,10 +15,21 @@ bool CollisionSystem::CheckCollision(const Rect& a, const Rect& b)
         a.y + a.height > b.y;
 }
 
+void CollisionSystem::LateUpdate()
+{
+    //std::cout << "called";
+    // Remove pointers to objects marked for deletion
+    m_GameObjects.erase(std::remove_if(m_GameObjects.begin(), m_GameObjects.end(),
+        [](dae::GameObject* obj) {
+            return obj->IsMarkedForDeletion();
+        }),
+        m_GameObjects.end());
+}
+
 
 void CollisionSystem::Update(float)
 {
-
+    //std::cout << "Update";
  
    // m_GameObjects.erase(std::remove_if(m_GameObjects.begin(), m_GameObjects.end(),
    //     [](dae::GameObject* obj) {
@@ -64,6 +75,8 @@ void CollisionSystem::Update(float)
                 if ((tagA == ObjectTag::Bullet && tagB == ObjectTag::Enemy) ||
                     (tagA == ObjectTag::Enemy && tagB == ObjectTag::Bullet))
                 {
+
+                    //std::cout << "BulletHit";
                     dae::GameObject* bullet = (tagA == ObjectTag::Bullet) ? objA : objB;
                     dae::GameObject* enemy = (tagA == ObjectTag::Enemy) ? objA : objB;
 

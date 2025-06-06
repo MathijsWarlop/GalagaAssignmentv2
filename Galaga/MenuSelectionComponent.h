@@ -27,11 +27,11 @@ public:
 
         if (IsKeyPressed(SDL_SCANCODE_DOWN) && !m_PreviousDown) Navigate(1);
         if (IsKeyPressed(SDL_SCANCODE_UP) && !m_PreviousUp) Navigate(-1);
-        if (IsKeyPressed(SDL_SCANCODE_RETURN) && !m_PreviousReturn) Select();
+        if (IsKeyPressed(SDL_SCANCODE_SPACE) && !m_PreviousReturn) Select();
 
         m_PreviousDown = IsKeyPressed(SDL_SCANCODE_DOWN);
         m_PreviousUp = IsKeyPressed(SDL_SCANCODE_UP);
-        m_PreviousReturn = IsKeyPressed(SDL_SCANCODE_RETURN);
+        m_PreviousReturn = IsKeyPressed(SDL_SCANCODE_SPACE);
     }
 
     // Accept raw pointer to GameObject (non-owning)

@@ -13,4 +13,9 @@ public:
     {
         CollisionSystem::GetInstance().Update(deltaTime);
     }
+    void LateUpdate()
+    {
+
+        CollisionSystem::GetInstance().LateUpdate();
+    }
 };

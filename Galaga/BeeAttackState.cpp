@@ -29,7 +29,7 @@ void BeeAttackState::Update(EnemyAIComponent& enemy, float deltaTime)
     m_ElapsedTime += deltaTime;
 
     auto* obj = enemy.GetGameObject();
-    if (!obj || obj->IsMarkedForDeletion()) return;
+    //if (!obj || obj->IsMarkedForDeletion()) return;
 
     // Movement: sinusoidal path downward
     constexpr float frequency = 5.0f;

@@ -25,6 +25,7 @@
     <ClCompile Include="CollisionSystem.cpp" />
     <ClCompile Include="Commands.cpp" />
     <ClCompile Include="EnemyAiComponent.cpp" />
+    <ClCompile Include="HighScoreManager.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="PlayerBeamAttackComponent.cpp" />
     <ClCompile Include="SceneLoaders.cpp" />
@@ -50,13 +51,16 @@
     <ClInclude Include="EnemyAIComponent.h" />
     <ClInclude Include="EnemyState.h" />
     <ClInclude Include="Formation.h" />
+    <ClInclude Include="HighScoreManager.h" />
     <ClInclude Include="HoveringState.h" />
+    <ClInclude Include="InitialsInputComponent.h" />
     <ClInclude Include="MenuSelectionComponent.h" />
     <ClInclude Include="PlayerBeamAttackComponent.h" />
     <ClInclude Include="SceneLoaders.h" />
     <ClInclude Include="ScrollingBackgroundComponent.h" />
     <ClInclude Include="SelfDestructComponent.h" />
     <ClInclude Include="BossAttackState.h" />
+    <ClInclude Include="ServiceLocator.h" />
     <ClInclude Include="VisualEffectFlushComponent.h" />
     <ClInclude Include="VisualEffectManager.h" />
     <ClInclude Include="WaveController.h" />

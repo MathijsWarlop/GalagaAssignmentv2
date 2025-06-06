@@ -32,7 +32,7 @@ void ButterflyAttackState::Update(EnemyAIComponent& enemy, float deltaTime)
 {
     m_Time += deltaTime;
     auto* obj = enemy.GetGameObject();
-    if (!obj || obj->IsMarkedForDeletion()) return;
+    //if (!obj || obj->IsMarkedForDeletion()) return;
 
     float t = m_Time / m_AttackDuration;
     if (t > 1.0f) t = 1.0f;

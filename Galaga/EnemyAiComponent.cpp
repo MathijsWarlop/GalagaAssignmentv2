@@ -12,6 +12,7 @@ EnemyAIComponent::EnemyAIComponent(dae::GameObject* pOwner, EnemyType type)
 }
 
 
+
 void EnemyAIComponent::Update(float deltaTime)
 {
     if (m_pNextState)

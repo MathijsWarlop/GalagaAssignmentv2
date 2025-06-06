@@ -32,6 +32,23 @@ public:
 
     void UpdateWaveMovement(float deltaTime);
 
+    void SkipCurrentWave()
+    {
+        // Mark all current enemies for deletion or clear them
+        for (auto* ai : m_SpawnedEnemies)
+        {
+            if (ai && ai->GetOwner())
+                ai->GetOwner()->MarkForDeletion();
+        }
+
+        m_SpawnedEnemies.clear();
+
+        // Increase wave index and spawn next wave immediately
+        ++m_CurrentWaveIndex;
+        SpawnWave(m_CurrentWaveIndex);
+    }
+
+
 
 private:
     // Helper method to get the formation position of enemies based on index and columns

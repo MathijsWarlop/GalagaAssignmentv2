@@ -8,6 +8,7 @@ class CollisionSystem final : public dae::Singleton<CollisionSystem>
 {
 public:
     void Update(float deltaTime);
+    void LateUpdate();
     void AddGameObject(dae::GameObject* obj) { m_GameObjects.push_back(obj); }
     static bool CheckCollision(const Rect& a, const Rect& b);
 

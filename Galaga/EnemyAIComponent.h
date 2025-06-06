@@ -19,6 +19,8 @@ class EnemyAIComponent : public dae::BaseComponent
 public:
     EnemyAIComponent(dae::GameObject* pOwner, EnemyType type = EnemyType::Boss);
 
+
+
     void Update(float deltaTime) override;
 
     void ChangeState(std::unique_ptr<EnemyState> newState);

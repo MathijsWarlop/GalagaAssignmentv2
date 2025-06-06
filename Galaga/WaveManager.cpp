@@ -41,8 +41,8 @@ void WaveManager::UpdateWaveMovement(float deltaTime)
     // Apply horizontal offset to all ready-hovering enemies
     for (auto* ai : m_SpawnedEnemies)
     {
-        if (!ai || ai->GetOwner()->IsMarkedForDeletion())
-            continue;
+        //if (!ai || ai->GetOwner()->IsMarkedForDeletion())
+        //    continue;
 
         if (ai->IsInState<HoveringState>())
         {
@@ -69,7 +69,6 @@ void WaveManager::LateUpdate()
             }),
         m_SpawnedEnemies.end());
 
-    // If all enemies are gone after cleanup, spawn the next wave
     if (m_SpawnedEnemies.empty())
     {
         ++m_CurrentWaveIndex;
@@ -242,8 +241,8 @@ void WaveManager::TriggerRandomAttacks()
     std::vector<EnemyAIComponent*> candidates;
     for (auto* ai : m_SpawnedEnemies)
     {
-        if (!ai || ai->GetOwner()->IsMarkedForDeletion())
-            continue;
+        //if (!ai || ai->GetOwner()->IsMarkedForDeletion())
+        //    continue;
 
         if (ai->IsInState<HoveringState>())
         {

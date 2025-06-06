@@ -36,6 +36,11 @@ public:
         m_Manager.SpawnWave(waveNumber);
     }
 
+    void SkipCurrentWave()
+    {
+        m_Manager.SkipCurrentWave();
+    }
+
 private:
     WaveManager m_Manager;
 };

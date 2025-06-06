@@ -10,6 +10,9 @@ public:
     virtual ~SoundSystem() = default;
     virtual void play(const sound_id id, const float volume) = 0;
     virtual void addSound(const sound_id id, const std::string& filePath) = 0;
+
+    virtual void toggleMute() = 0;
+    virtual bool isMuted() const = 0;
 };
 
 class null_sound_system final : public SoundSystem
@@ -17,6 +20,9 @@ class null_sound_system final : public SoundSystem
 public:
     void play(const sound_id, const float) override {}
     void addSound(const sound_id, const std::string&) override {}
+
+    void toggleMute() override {}
+    bool isMuted() const override { return false; }
 };
 
 

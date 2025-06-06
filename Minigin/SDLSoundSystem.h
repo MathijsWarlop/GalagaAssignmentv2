@@ -1,3 +1,4 @@
+#pragma once
 #include <unordered_map>
 #include <string>
 #include <SDL.h>
@@ -57,6 +58,8 @@ public:
 
     void play(const sound_id id, const float volume) override
     {
+        if (_isMuted) return; // NEW: respect mute
+
         auto it = soundBuffers.find(id);
         if (it == soundBuffers.end()) return;
 
@@ -71,9 +74,9 @@ public:
             volume
             });
 
-
         SDL_PauseAudioDevice(audioDevice, 0);
     }
+
 
 
 
@@ -92,6 +95,18 @@ public:
             SDL_Delay(100);  // Check every 100ms
         }
     }
+
+    void toggleMute() override
+    {
+        _isMuted = !_isMuted;
+        std::cout << (_isMuted ? "Sound muted\n" : "Sound unmuted\n");
+    }
+
+    bool isMuted() const override
+    {
+        return _isMuted;
+    }
+
 
 private:
     SDL_AudioDeviceID audioDevice;
@@ -114,6 +129,8 @@ private:
 
     std::vector<PlayingSound> activeSounds;
     std::mutex soundMutex;
+
+    bool _isMuted = false; 
 
     static void audioCallback(void* userdata, Uint8* stream, int len)
     {
