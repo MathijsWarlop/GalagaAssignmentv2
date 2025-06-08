@@ -20,27 +20,50 @@ namespace dae
             SetParent(nullptr);
         }
 
-        // Clear children (should already be deleted in LateUpdate)
+         //Clear children (should already be deleted in LateUpdate)
         m_children.clear();
 
-        // Clear components (should already be deleted in LateUpdate)
+         //Clear components (should already be deleted in LateUpdate)
         m_components.clear();
     }
 
     void GameObject::Update(float deltaTime)
     {
-        if (IsMarkedForDeletion())
-            return;
+        //assert(this && "GameObject::Update called on null pointer!");
+        //std::cout << "Updating GameObject at " << static_cast<const void*>(this) << std::endl;
 
-        for (auto& component : m_components)
+        if (IsMarkedForDeletion())
         {
-            component->Update(deltaTime);
+            //std::cout << " -- marked for deletion, skipping update." << std::endl;
+            return;
         }
 
-        for (auto& child : m_children)
-            child->Update(deltaTime);
+       // std::cout << " -- running Update." << std::endl;
 
+        int compIndex = 0;
+        for (auto& component : m_components)
+        {
+            if (component->IsMarkedForDeletion())
+                continue;
+
+           // std::cout << "   Updating component #" << compIndex << std::endl;
+            component->Update(deltaTime);
+            ++compIndex;
+        }
+
+        int childIndex = 0;
+        for (auto& child : m_children)
+        {
+            if (child->IsMarkedForDeletion())
+                continue;
+
+           // std::cout << "   Updating child #" << childIndex << std::endl;
+            child->Update(deltaTime);
+            ++childIndex;
+        }
     }
+
+
 
     void GameObject::FixedUpdate(float fixedTimeStep)
     {
@@ -60,22 +83,10 @@ namespace dae
 
     void GameObject::LateUpdate()
     {
-        if (IsMarkedForDeletion())
-            return;
-        
-        // Call LateUpdate on all components first
-        for (auto& component : m_components)
-        {
-            component->LateUpdate();
-        }
-        
-        // Then on children
-        for (auto& child : m_children)
-        {
-            child->LateUpdate();
-        }
+        //if (IsMarkedForDeletion())
+         //   return;
 
-        // Then delete components marked for deletion
+        // Erase components marked for deletion first
         m_components.erase(
             std::remove_if(m_components.begin(), m_components.end(),
                 [](const std::unique_ptr<BaseComponent>& component) {
@@ -83,21 +94,34 @@ namespace dae
                 }),
             m_components.end());
 
-        // And delete children marked for deletion
+        // Erase children marked for deletion first
         m_children.erase(
             std::remove_if(m_children.begin(), m_children.end(),
                 [](const std::unique_ptr<GameObject>& child) {
                     return child->IsMarkedForDeletion();
                 }),
             m_children.end());
+
+        // Call LateUpdate on all components
+        for (auto& component : m_components)
+        {
+            component->LateUpdate();
+        }
+
+        // Call LateUpdate on all children
+        for (auto& child : m_children)
+        {
+            child->LateUpdate();
+        }
     }
+
 
 
 
     void GameObject::Render() const
     {
-        //if (IsMarkedForDeletion())
-        //   return;
+        if (IsMarkedForDeletion())
+           return;
 
         if (m_texture)
         {
@@ -252,7 +276,7 @@ namespace dae
     void GameObject::MarkForDeletion()
     {
         m_MarkedForDeletion = true;
-        // Optionally mark all children for deletion too, if you want cascading deletes
+        //Optionally mark all children for deletion too, if you want cascading deletes
         for (auto& child : m_children)
         {
             child->MarkForDeletion();
@@ -266,7 +290,7 @@ namespace dae
 
     bool GameObject::IsMarkedForDeletion() const
     {
-        return m_MarkedForDeletion;
+            return m_MarkedForDeletion;
     }
     //void GameObject::RemoveMarkedComponents()
     //{
@@ -287,7 +311,7 @@ namespace dae
     //    {
     //        child->RemoveMarkedComponents();
     //    }
-    //}
+    //} // self
 
 
 }

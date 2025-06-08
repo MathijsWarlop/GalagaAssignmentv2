@@ -40,5 +40,5 @@ private:
 
     float m_BeamAttackTimer = 0.0f; // Timer for the beam attack duration
 
-    std::shared_ptr<dae::GameObject> m_BeamEffect;
+    dae::GameObject* m_BeamEffect = nullptr;
 };

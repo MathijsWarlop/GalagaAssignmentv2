@@ -10,12 +10,14 @@ namespace dae
 		friend Scene& SceneManager::CreateScene(const std::string& name);
 	public:
 		void Add(std::unique_ptr<GameObject> object);
+		void AddToQueue(std::unique_ptr<GameObject> object);
 		void Remove(GameObject* object);
 		void RemoveAll();
 
 		void Update(float deltaTime);
 		void FixedUpdate(const float& fixedTimeStep);
 		void LateUpdate();
+		void ProcessQueuedAdditions();
 		void Render() const;
 		//void Cleanup();
 
@@ -45,5 +47,6 @@ namespace dae
 
 		std::vector<std::unique_ptr<GameObject>> m_objects{};
 		static unsigned int m_idCounter;
+		std::vector<std::unique_ptr<GameObject>> m_queuedAddObjects;
 	};
 }

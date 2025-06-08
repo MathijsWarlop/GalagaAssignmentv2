@@ -18,10 +18,11 @@ std::uniform_real_distribution<float> dist(0.0f, 1.0f);
 float chance = dist(rng);
 
 
-void WaveManager::Initialize(dae::Scene& scene)
+
+void WaveManager::Initialize(dae::Scene& )
 {
     // First wave at start
-    scene; //to avoid the warning, romove this line later
+     //to avoid the warning, romove this line later
     SpawnWave(0);
    
 }
@@ -42,7 +43,7 @@ void WaveManager::UpdateWaveMovement(float deltaTime)
     for (auto* ai : m_SpawnedEnemies)
     {
         //if (!ai || ai->GetOwner()->IsMarkedForDeletion())
-        //    continue;
+          //  continue;
 
         if (ai->IsInState<HoveringState>())
         {
@@ -59,8 +60,6 @@ void WaveManager::UpdateWaveMovement(float deltaTime)
 
 void WaveManager::LateUpdate()
 {
-    //std::cout << "called";
-    // Remove all nullptr or deleted enemies (where owner GameObject is marked for deletion)
     m_SpawnedEnemies.erase(
         std::remove_if(m_SpawnedEnemies.begin(), m_SpawnedEnemies.end(),
             [](EnemyAIComponent* ai)
@@ -73,32 +72,35 @@ void WaveManager::LateUpdate()
     {
         ++m_CurrentWaveIndex;
         SpawnWave(m_CurrentWaveIndex);
+
+        if (m_SpawnedEnemies.empty())
+        {
+            // No enemies spawned, maybe reset index or pause spawning
+            m_CurrentWaveIndex = 0;
+            // Optionally spawn first wave again, or delay
+        }
     }
 }
 
+
 void WaveManager::Update(float deltaTime)
 {
-    m_AttackTimer += deltaTime;
-
-    // Move hovering enemies left/right
-    //UpdateWaveMovement(deltaTime);
-
-    // Clean up deleted enemies
+    // Clean up dead enemies at the start
     //m_SpawnedEnemies.erase(
     //    std::remove_if(m_SpawnedEnemies.begin(), m_SpawnedEnemies.end(),
     //        [](EnemyAIComponent* ai)
     //        {
-    //            return !ai || ai->GetOwner()->IsMarkedForDeletion();
+    //            return !ai || !ai->GetOwner() || ai->GetOwner()->IsMarkedForDeletion();
     //        }),
     //    m_SpawnedEnemies.end());
-    //
-    //// If all enemies are gone, load the next wave
-    //if (m_SpawnedEnemies.empty())
-    //{
-    //    ++m_CurrentWaveIndex;
-    //    SpawnWave(m_CurrentWaveIndex);
-    //    return;
-    //}
+
+    if (m_SpawnedEnemies.empty())
+    {
+        //++m_CurrentWaveIndex;
+        return;
+    }
+
+    m_AttackTimer += deltaTime;
 
     if (m_AttackTimer >= m_AttackInterval)
     {
@@ -107,10 +109,11 @@ void WaveManager::Update(float deltaTime)
     }
 }
 
+
 void WaveManager::SpawnWave(int waveNumber)
 {
 
-    m_SpawnedEnemies.clear();
+    //m_SpawnedEnemies.clear();
 
     // Load the wave data from the level file
     nlohmann::json levelData;
@@ -210,6 +213,15 @@ void WaveManager::SpawnWave(int waveNumber)
 
             m_SpawnedEnemies.push_back(ai);  // store raw pointer to AI component
 
+
+            ai->RegisterOnDestroyCallback([this](EnemyAIComponent* enemy)
+                {
+                    // Remove enemy from m_SpawnedEnemies safely
+                    m_SpawnedEnemies.erase(
+                        std::remove(m_SpawnedEnemies.begin(), m_SpawnedEnemies.end(), enemy),
+                        m_SpawnedEnemies.end());
+                });
+
             // Add enemy to scene and collision system
             // Get raw pointer first before moving unique_ptr
             dae::GameObject* rawEnemyPtr = enemy.get();
@@ -241,8 +253,8 @@ void WaveManager::TriggerRandomAttacks()
     std::vector<EnemyAIComponent*> candidates;
     for (auto* ai : m_SpawnedEnemies)
     {
-        //if (!ai || ai->GetOwner()->IsMarkedForDeletion())
-        //    continue;
+        if (!ai || ai->GetOwner()->IsMarkedForDeletion())
+            continue;
 
         if (ai->IsInState<HoveringState>())
         {

@@ -2,7 +2,8 @@
 #include "BaseComponent.h"
 #include "GameObject.h"
 #include <memory>
-
+#include <functional>
+#include "EnemyState.h"  
 
 enum class EnemyType
 {
@@ -52,11 +53,27 @@ public:
 
     EnemyState* GetCurrentState() const { return m_pCurrentState.get(); }
 
+    using OnDestroyCallback = std::function<void(EnemyAIComponent*)>;
+
+    void RegisterOnDestroyCallback(OnDestroyCallback callback)
+    {
+        m_OnDestroyCallbacks.push_back(std::move(callback));
+    }
+
+    ~EnemyAIComponent()
+    {
+        std::cout << "deleted";
+        for (auto& cb : m_OnDestroyCallbacks)
+        {
+            if (cb) cb(this);
+        }
+    }
+
 
 private:
     std::unique_ptr<EnemyState> m_pCurrentState;
     float m_Accumulator = 0.0f;
-
+    std::vector<OnDestroyCallback> m_OnDestroyCallbacks;
     friend class EnteringState;
     friend class HoveringState;
 

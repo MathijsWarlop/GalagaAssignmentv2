@@ -5,6 +5,12 @@
 #include "Renderer.h" 
 
 Rect ColliderComponent::GetAABB() const {
+    if (!GetOwner() || GetOwner()->IsMarkedForDeletion())
+    {
+        // Return a default or empty rect to avoid crashes
+        return Rect{ 0, 0, 0, 0 };
+    }
+    
     auto pos = GetOwner()->GetPosition();
     return Rect{
         pos.x + m_OffsetX,
@@ -15,6 +21,9 @@ Rect ColliderComponent::GetAABB() const {
 }
 
 void ColliderComponent::Render() const {
+    if (!GetOwner() || GetOwner()->IsMarkedForDeletion())
+        return; // Skip rendering
+
     const auto pos = GetOwner()->GetPosition();
     SDL_Rect rect;
 

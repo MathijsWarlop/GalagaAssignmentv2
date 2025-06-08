@@ -92,6 +92,7 @@ public:
         bool returnIsDown = input.IsKeyDown(SDL_SCANCODE_RETURN);
         if (returnIsDown && !m_ReturnWasDown && m_ConfirmCallback && !m_Confirmed)
         {
+            std::cout << "highscore noted";
             m_ConfirmCallback(GetInitials());
             m_Confirmed = true;  // prevent future calls
         }

@@ -78,7 +78,7 @@ void PlayerBeamAttackComponent::Update(float deltaTime)
                     collider->SetOffset(0, 0);
 
                     // Fix here: Use AddObject or AddGameObject depending on your CollisionSystem
-                    CollisionSystem::GetInstance().AddGameObject(m_BeamEffect.get());
+                    CollisionSystem::GetInstance().AddGameObject(m_BeamEffect);
                 }
             }
 

@@ -29,7 +29,7 @@ void CollisionSystem::LateUpdate()
 
 void CollisionSystem::Update(float)
 {
-    //std::cout << "Update";
+    //std::cout << "collision Update";
  
    // m_GameObjects.erase(std::remove_if(m_GameObjects.begin(), m_GameObjects.end(),
    //     [](dae::GameObject* obj) {
@@ -76,7 +76,7 @@ void CollisionSystem::Update(float)
                     (tagA == ObjectTag::Enemy && tagB == ObjectTag::Bullet))
                 {
 
-                    //std::cout << "BulletHit";
+                    //std::cout << "BulletHit"; score
                     dae::GameObject* bullet = (tagA == ObjectTag::Bullet) ? objA : objB;
                     dae::GameObject* enemy = (tagA == ObjectTag::Enemy) ? objA : objB;
 
@@ -86,7 +86,7 @@ void CollisionSystem::Update(float)
                             callback();
                     }
 
-
+                    
                     bullet->MarkForDeletion();
 
                     if (!enemy->IsMarkedForDeletion())
@@ -97,7 +97,7 @@ void CollisionSystem::Update(float)
 
                             if (health->GetHealth() <= 0)
                             {
-                                enemy->MarkForDeletion();
+                                //enemy->MarkForDeletion();
 
                                 int scoreToAdd = 0;
                                 if (auto enemyAI = enemy->GetComponent<EnemyAIComponent>())
@@ -134,7 +134,7 @@ void CollisionSystem::Update(float)
                 {
                     dae::GameObject* bullet = (tagA == ObjectTag::EnemyBullet) ? objA : objB;
                     dae::GameObject* player = (tagA == ObjectTag::Player) ? objA : objB;
-
+                    ;
                     bullet->MarkForDeletion();
 
                     if (!player->IsMarkedForDeletion())

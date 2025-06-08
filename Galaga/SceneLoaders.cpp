@@ -659,6 +659,7 @@ void loadGameOver(int score, float accuracy)
 	auto& sceneManager = dae::SceneManager::GetInstance();
 	auto& scene = sceneManager.CreateScene("GameOver");
 
+	dae::InputManager::GetInstance().ClearBindings();
 	// --- Text: Game Over ---
 	{
 		auto gameOverText = std::make_unique<dae::GameObject>();

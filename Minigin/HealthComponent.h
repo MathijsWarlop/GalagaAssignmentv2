@@ -68,22 +68,25 @@ namespace dae
         void NotifyDeath() {
             auto& soundSystem = service_locator::get_sound_system();
             auto* owner = GetOwner();
+
+            const auto pos = owner->GetPosition(); // <-- Store position early
+
             switch (owner->GetTag()) {
             case ObjectTag::Enemy:
-                // Check if boss to play different sound
-                if (auto ai = owner->GetComponent<EnemyAIComponent>()) {
-                    if (ai->GetEnemyType() == EnemyType::Boss) {
-                        // Play boss death sound
-                        
+                if (auto ai = owner->GetComponent<EnemyAIComponent>())
+                {
+                    if (ai->GetEnemyType() == EnemyType::Boss)
+                    {
                         soundSystem.play(3, 0.3f);
                     }
-                    else {
-                        // Play regular enemy death sound
+                    else
+                    {
                         soundSystem.play(2, 0.3f);
                     }
+
+                    VisualEffectManager::Get().QueueEnemyDeathEffect(pos);
+                    owner->MarkForDeletion();
                 }
-                VisualEffectManager::Get().PlayEnemyDeath(owner);
-                owner->MarkForDeletion();
                 break;
 
             case ObjectTag::Player:
@@ -95,10 +98,10 @@ namespace dae
                 break;
 
             default:
-                owner->MarkForDeletion();
                 break;
             }
         }
+
 
     };
 }

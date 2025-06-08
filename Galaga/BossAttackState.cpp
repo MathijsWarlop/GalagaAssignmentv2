@@ -68,7 +68,7 @@ void BossAttackState::Update(EnemyAIComponent& enemy, float deltaTime)
             return;
         }
 
-        TriggerBeamAttack(m_BeamEffect.get());
+        TriggerBeamAttack(m_BeamEffect);
     }
 
 
@@ -81,17 +81,16 @@ void BossAttackState::StartBeamAttack(EnemyAIComponent& enemy)
 
     m_BeamEffect = VisualEffectManager::Get().PlayBeamEffect(obj->GetPosition());
 
-    // Add a collider so we can scale it dynamically
     if (m_BeamEffect)
     {
         m_BeamEffect->SetTag(ObjectTag::Beam);
-
         auto* collider = m_BeamEffect->AddComponent<ColliderComponent>(50.f, 80.f, 0.f, 0.f);
-         collider->SetSize(75, 0); // Optional
-         collider->SetOffset(0, 0); // Optional
-        CollisionSystem::GetInstance().AddGameObject(m_BeamEffect.get());
+        collider->SetSize(75, 0);
+        collider->SetOffset(0, 0);
+        CollisionSystem::GetInstance().AddGameObject(m_BeamEffect);
     }
 }
+
 
 void BossAttackState::TriggerBeamAttack(dae::GameObject*)
 {

@@ -15,70 +15,71 @@ public:
         return instance;
     }
 
-    void PlayEnemyDeath(dae::GameObject* enemy)
+    void QueueEnemyDeathEffect(const glm::vec2& pos)
     {
-        if (!enemy || enemy->IsMarkedForDeletion())
-            return;
-
-        m_TrackedObjects.push_back(enemy); // Track it
-
-        const auto pos = enemy->GetPosition();
-
-        auto explosion = std::make_unique<dae::GameObject>();
-        explosion->SetPosition(pos.x + 8.0f, pos.y + 8.0f);
-
-        auto* anim = explosion->AddComponent<dae::SpriteSheetComponent>(
-            "baddieDie-SpriteSheet.png", 32, 32, 5, 0.10f);
-        anim->SetScale(2.0f);
-        anim->SetOffset(-20.0f, -20.0f);
-
-        explosion->AddComponent<dae::SelfDestructComponent>(0.50f);
-
-        if (auto* activeScene = dae::SceneManager::GetInstance().GetActiveScene())
-        {
-            activeScene->Add(std::move(explosion));
-        }
+        m_queuedEnemyDeathPositions.push_back(pos);
     }
 
-
-    std::shared_ptr<dae::GameObject> PlayBeamEffect(const glm::vec2& position)
+    void QueueEffect(std::unique_ptr<dae::GameObject> effect)
     {
-        // Create a unique_ptr first
-        auto beamEffectUnique = std::make_unique<dae::GameObject>();
-        beamEffectUnique->SetPosition(position.x - 22, position.y + 32);
+        m_queuedEffects.push_back(std::move(effect));
+    }
 
-        auto* beamAnim = beamEffectUnique->AddComponent<dae::SpriteSheetComponent>("BeamAttack-SpriteSheet.png", 50, 80, 15, 0.10f);
+    void ProcessQueuedEnemyDeaths()
+    {
+        for (auto& pos : m_queuedEnemyDeathPositions)
+        {
+            auto explosion = std::make_unique<dae::GameObject>();
+            explosion->SetPosition(pos.x + 8.0f, pos.y + 8.0f);
+
+            auto* anim = explosion->AddComponent<dae::SpriteSheetComponent>("baddieDie-SpriteSheet.png", 32, 32, 5, 0.10f);
+            anim->SetScale(2.0f);
+            anim->SetOffset(-20.0f, -20.0f);
+            explosion->AddComponent<dae::SelfDestructComponent>(0.50f);
+
+            m_queuedEffects.push_back(std::move(explosion));
+        }
+        m_queuedEnemyDeathPositions.clear();
+    }
+
+    dae::GameObject* PlayBeamEffect(const glm::vec2& position)
+    {
+        auto beamEffect = std::make_unique<dae::GameObject>();
+        beamEffect->SetPosition(position.x - 22, position.y + 32);
+
+        auto* beamAnim = beamEffect->AddComponent<dae::SpriteSheetComponent>("BeamAttack-SpriteSheet.png", 50, 80, 15, 0.10f);
         beamAnim->SetScale(1.5f);
         beamAnim->SetPingPong(true);
 
-        beamEffectUnique->AddComponent<dae::SelfDestructComponent>(2.9f);
+        beamEffect->AddComponent<dae::SelfDestructComponent>(2.8f);
 
-        // Keep a raw pointer to create shared_ptr later
-        dae::GameObject* rawPtr = beamEffectUnique.get();
+        auto* rawPtr = beamEffect.get();
+        // Instead of adding directly, queue it to add safely in LateUpdate:
+        QueueEffect(std::move(beamEffect));
 
-        // Add to scene (takes ownership)
-        dae::SceneManager::GetInstance().GetActiveScene()->Add(std::move(beamEffectUnique));
-
-        // Now create a shared_ptr without deleting the object (use aliasing constructor)
-        // Because Scene owns the unique_ptr, so we create a shared_ptr that points to it but does NOT own it
-        // WARNING: Make sure the scene lifetime exceeds any use of this shared_ptr!
-        std::shared_ptr<dae::GameObject> beamEffectShared(rawPtr, [](dae::GameObject*) { /* do nothing */ });
-
-        return beamEffectShared;
+        return rawPtr;
     }
 
     void LateUpdate()
     {
-        std::erase_if(m_TrackedObjects, [](dae::GameObject* obj)
-            {
-                return obj == nullptr || obj->IsMarkedForDeletion();
-            });
+        // First process queued enemy death positions into GameObjects
+        ProcessQueuedEnemyDeaths();
+
+        auto scene = dae::SceneManager::GetInstance().GetActiveScene();
+        if (!scene)
+            return;
+
+        for (auto& effect : m_queuedEffects)
+        {
+            scene->AddToQueue(std::move(effect));   // This now queues instead of immediate add
+        }
+        m_queuedEffects.clear();
+
     }
-
-
 
 private:
     VisualEffectManager() = default;
 
-    std::vector<dae::GameObject*> m_TrackedObjects;
+    std::vector<glm::vec2> m_queuedEnemyDeathPositions;
+    std::vector<std::unique_ptr<dae::GameObject>> m_queuedEffects;
 };

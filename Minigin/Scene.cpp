@@ -18,6 +18,11 @@ void Scene::Add(std::unique_ptr<GameObject> object)
 	m_objects.emplace_back(std::move(object));
 }
 
+void Scene::AddToQueue(std::unique_ptr<GameObject> object)
+{
+	m_queuedAddObjects.emplace_back(std::move(object));
+}
+
 void Scene::Remove(GameObject* object)
 {
 	m_objects.erase(std::remove_if(m_objects.begin(), m_objects.end(),
@@ -41,8 +46,6 @@ void Scene::Update(float deltaTime)
 	{
 		object->Update(deltaTime);
 	}
-
-	
 }
 void Scene::FixedUpdate(const float& fixedTimeStep)
 {
@@ -53,18 +56,30 @@ void Scene::FixedUpdate(const float& fixedTimeStep)
 
 }
 
+void Scene::ProcessQueuedAdditions()
+{
+	for (auto& obj : m_queuedAddObjects)
+	{
+		m_objects.push_back(std::move(obj));
+	}
+	m_queuedAddObjects.clear();
+}
+
 void Scene::LateUpdate()
 {
 	for (auto& object : m_objects)
 	{
 		object->LateUpdate();
-	}
-
+	};
 	// Remove all GameObjects that are marked for deletion
-	m_objects.erase(std::remove_if(m_objects.begin(), m_objects.end(),
-		[](const std::unique_ptr<GameObject>& obj) {
-			return obj->IsMarkedForDeletion();
-		}), m_objects.end());
+	m_objects.erase(
+		std::remove_if(m_objects.begin(), m_objects.end(),
+			[](const std::unique_ptr<GameObject>& obj) {
+				return obj->IsMarkedForDeletion();
+			}),
+		m_objects.end());
+
+	ProcessQueuedAdditions();
 }	
 
 void Scene::Render() const
