@@ -8,7 +8,7 @@ class SoundSystem
 {
 public:
     virtual ~SoundSystem() = default;
-    virtual void play(const sound_id id, const float volume) = 0;
+    virtual void play(const sound_id id, const float volume, bool loop = false) = 0;
     virtual void addSound(const sound_id id, const std::string& filePath) = 0;
 
     virtual void toggleMute() = 0;
@@ -18,7 +18,8 @@ public:
 class null_sound_system final : public SoundSystem
 {
 public:
-    void play(const sound_id, const float) override {}
+    void play(const sound_id , const float , bool ) override {  }
+
     void addSound(const sound_id, const std::string&) override {}
 
     void toggleMute() override {}
@@ -33,8 +34,11 @@ class service_locator final
 public:
     static SoundSystem& get_sound_system()
     {
+        if (!_ss_instance)
+            _ss_instance = std::make_unique<null_sound_system>();
         return *_ss_instance;
     }
+
 
     static void register_sound_system(std::unique_ptr<SoundSystem>&& ss)
     {

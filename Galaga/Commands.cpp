@@ -19,7 +19,6 @@ void ShootCommand::Execute()
     if (s_ActiveBullets >= MAX_BULLETS)
         return;
 
-    // Create bullet
     auto bulletUnique = std::make_unique<dae::GameObject>();
     bulletUnique->SetTexture("goodMissile.png");
 
@@ -39,9 +38,9 @@ void ShootCommand::Execute()
     if (statsHolder)
         statsHolder->GetStatsManager().BulletFired();
 
-    ++s_ActiveBullets; // increment counter
+    ++s_ActiveBullets; 
 
-    auto& soundSystem = service_locator::get_sound_system();
-    soundSystem.play(1, 1.f);
+    service_locator::get_sound_system().play(1, 1.f);
+
 }
 

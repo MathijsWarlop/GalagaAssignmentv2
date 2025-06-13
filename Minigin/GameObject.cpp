@@ -29,16 +29,12 @@ namespace dae
 
     void GameObject::Update(float deltaTime)
     {
-        //assert(this && "GameObject::Update called on null pointer!");
-        //std::cout << "Updating GameObject at " << static_cast<const void*>(this) << std::endl;
 
         if (IsMarkedForDeletion())
         {
-            //std::cout << " -- marked for deletion, skipping update." << std::endl;
             return;
         }
 
-       // std::cout << " -- running Update." << std::endl;
 
         int compIndex = 0;
         for (auto& component : m_components)
@@ -46,7 +42,6 @@ namespace dae
             if (component->IsMarkedForDeletion())
                 continue;
 
-           // std::cout << "   Updating component #" << compIndex << std::endl;
             component->Update(deltaTime);
             ++compIndex;
         }
@@ -57,7 +52,6 @@ namespace dae
             if (child->IsMarkedForDeletion())
                 continue;
 
-           // std::cout << "   Updating child #" << childIndex << std::endl;
             child->Update(deltaTime);
             ++childIndex;
         }
@@ -197,7 +191,6 @@ namespace dae
 
         glm::vec3 oldWorldPosition = m_worldPosition;
 
-        // Remove from old parent
         if (m_parent)
         {
             auto& siblings = m_parent->m_children;
@@ -209,12 +202,10 @@ namespace dae
 
             if (it != siblings.end())
             {
-                // Transfer ownership to temporary and erase
                 std::unique_ptr<GameObject> self = std::move(*it);
                 siblings.erase(it);
 
-                m_parent = nullptr; // clear old parent before re-assigning
-                // Attach to new parent, if exists
+                m_parent = nullptr; 
                 if (parent)
                 {
                     if (parent->IsDirty())
@@ -224,16 +215,15 @@ namespace dae
                     m_transform.SetPosition(newLocalPosition.x, newLocalPosition.y, newLocalPosition.z);
 
                     parent->m_children.push_back(std::move(self));
-                    self->m_parent = parent; // `self` is still `this`
+                    self->m_parent = parent; 
                 }
                 else
                 {
-                    // Set position to old world pos
                     m_transform.SetPosition(oldWorldPosition.x, oldWorldPosition.y, oldWorldPosition.z);
                 }
 
                 SetDirty();
-                return; // we're done
+                return; 
             }
         }
 
@@ -276,12 +266,10 @@ namespace dae
     void GameObject::MarkForDeletion()
     {
         m_MarkedForDeletion = true;
-        //Optionally mark all children for deletion too, if you want cascading deletes
         for (auto& child : m_children)
         {
             child->MarkForDeletion();
         }
-        // Mark components too
         for (auto& component : m_components)
         {
             component->MarkForDeletion();
@@ -292,26 +280,7 @@ namespace dae
     {
             return m_MarkedForDeletion;
     }
-    //void GameObject::RemoveMarkedComponents()
-    //{
-    //    // Remove marked components from this object
-    //    m_components.erase(std::remove_if(m_components.begin(), m_components.end(),
-    //        [](const std::unique_ptr<BaseComponent>& component) {
-    //            return component->IsMarkedForDeletion(); // assuming you have this method
-    //        }), m_components.end());
-    //
-    //    // Recursively remove children marked for deletion
-    //    m_children.erase(std::remove_if(m_children.begin(), m_children.end(),
-    //        [](const std::unique_ptr<GameObject>& child) {
-    //            return child->IsMarkedForDeletion();
-    //        }), m_children.end());
-    //
-    //    // Recursively call on remaining children
-    //    for (auto& child : m_children)
-    //    {
-    //        child->RemoveMarkedComponents();
-    //    }
-    //} // self
+
 
 
 }

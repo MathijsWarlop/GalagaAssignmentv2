@@ -10,7 +10,7 @@ void PlayerBeamAttackComponent::StartBeamAttack(const glm::vec2& targetPosition)
     auto* obj = GetOwner();
     if (!obj) return;
 
-    m_TargetPosition = glm::vec2(targetPosition.x, targetPosition.y - 120.0f); // same offset as boss state
+    m_TargetPosition = glm::vec2(targetPosition.x, targetPosition.y - 120.0f); 
     m_InitialPosition = obj->GetPosition();
 
     m_ElapsedTime = 0.0f;
@@ -42,7 +42,7 @@ void PlayerBeamAttackComponent::Update(float deltaTime)
             m_IsReturning = false;
         }
 
-        return; // Done for this frame
+        return; 
     }
 
     if (!m_IsActive) return;
@@ -77,7 +77,6 @@ void PlayerBeamAttackComponent::Update(float deltaTime)
                     collider->SetSize(75, 0);
                     collider->SetOffset(0, 0);
 
-                    // Fix here: Use AddObject or AddGameObject depending on your CollisionSystem
                     CollisionSystem::GetInstance().AddGameObject(m_BeamEffect);
                 }
             }
@@ -126,7 +125,7 @@ void PlayerBeamAttackComponent::EndBeamAttack()
     if (!obj) return;
 
     glm::vec2 currentPos = obj->GetPosition();
-    m_ReturnTarget = glm::vec2(currentPos.x, 100.0); // Return to  100
+    m_ReturnTarget = glm::vec2(currentPos.x, 100.0); 
     m_IsReturning = true;
 }
 

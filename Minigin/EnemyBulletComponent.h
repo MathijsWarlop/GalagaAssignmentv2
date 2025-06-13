@@ -17,7 +17,7 @@ namespace dae {
             float newY = pos.y + m_DirectionY * m_Speed * deltaTime;
             GetOwner()->SetPosition(newX, newY);
 
-            // Off-screen logic (assuming screen bounds)
+            // delets bullet after out of bounds
             if (newX < -50 || newX > 1000 || newY < -50 || newY > 800) {
                 GetOwner()->MarkForDeletion();
                 if (m_DestroyCallback) {

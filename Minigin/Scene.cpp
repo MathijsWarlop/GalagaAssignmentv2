@@ -18,6 +18,8 @@ void Scene::Add(std::unique_ptr<GameObject> object)
 	m_objects.emplace_back(std::move(object));
 }
 
+
+
 void Scene::AddToQueue(std::unique_ptr<GameObject> object)
 {
 	m_queuedAddObjects.emplace_back(std::move(object));
@@ -91,17 +93,3 @@ void Scene::Render() const
 }
 
 
-//void Scene::Cleanup()
-//{
-//	//for (const auto& gameObject : m_objects)
-//	//{
-//	//	gameObject->RemoveMarkedComponents();
-//	//}
-//
-//	m_objects.erase(
-//		std::remove_if(m_objects.begin(), m_objects.end(),
-//			[](const std::unique_ptr<GameObject>& obj) {
-//				return obj->IsMarkedForDeletion();
-//			}),
-//		m_objects.end());
-//}

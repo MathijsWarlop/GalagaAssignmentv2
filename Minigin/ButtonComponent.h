@@ -18,7 +18,7 @@ namespace dae
 		std::function<void()> m_OnClick;
 		std::string m_Text;
 		float m_X{}, m_Y{};
-		float m_Width{ 150 }, m_Height{ 40 }; // Adjust to your text/button size
+		float m_Width{ 150 }, m_Height{ 40 }; 
 		bool m_WasPressed{ false };
 	};
 }

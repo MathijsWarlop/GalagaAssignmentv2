@@ -16,7 +16,6 @@ public:
     void Enter(EnemyAIComponent& ) override
     {
         
-        //m_Time = -m_TimeOffset; // Start with offset to follow the leader
     }
 
     void Update(EnemyAIComponent& enemy, float deltaTime) override
@@ -42,8 +41,8 @@ public:
                 enemy.m_HoverY = m_TargetPos.y;
 
 				//std::cout << "Transitioning to Hovering State" << std::endl;
-                enemy.ChangeState(std::make_unique<HoveringState>(m_TargetPos, 4.0f)); // Adjust to slower duration
-				return; // extra safety
+                enemy.ChangeState(std::make_unique<HoveringState>(m_TargetPos, 4.0f));
+				return; 
             }
         }
     }
@@ -53,5 +52,5 @@ private:
     float m_Duration{};        // Duration for Bezier path movement
     float m_Time{};            // Time tracking
     float m_TimeOffset{};      // Time offset for movement delay
-    glm::vec2 m_TargetPos{};  // Target hover position (formation target)
+    glm::vec2 m_TargetPos{};  // Target hover position 
 };

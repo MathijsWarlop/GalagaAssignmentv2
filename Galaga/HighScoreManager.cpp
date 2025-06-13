@@ -1,5 +1,4 @@
 #include "HighScoreManager.h"
-// Simple Load implementation
 #include <iostream> 
 
 void HighscoreManager::Load()
@@ -17,8 +16,6 @@ void HighscoreManager::Load()
     }
 }
 
-
-// Save implementation
 void HighscoreManager::Save()
 {
     std::ofstream file(m_FilePath, std::ios::trunc);
@@ -27,7 +24,6 @@ void HighscoreManager::Save()
     }
 }
 
-// Add and sort
 void HighscoreManager::AddHighscore(const HighscoreEntry& entry)
 {
     m_Highscores.push_back(entry);

@@ -18,7 +18,6 @@ bool CollisionSystem::CheckCollision(const Rect& a, const Rect& b)
 void CollisionSystem::LateUpdate()
 {
     //std::cout << "called";
-    // Remove pointers to objects marked for deletion
     m_GameObjects.erase(std::remove_if(m_GameObjects.begin(), m_GameObjects.end(),
         [](dae::GameObject* obj) {
             return obj->IsMarkedForDeletion();
@@ -55,7 +54,7 @@ void CollisionSystem::Update(float)
                 auto tagA = objA->GetTag();
                 auto tagB = objB->GetTag();
 
-                // === Player hits Enemy ===
+                // Player hits Enemy 
                 if ((tagA == ObjectTag::Player && tagB == ObjectTag::Enemy) ||
                     (tagA == ObjectTag::Enemy && tagB == ObjectTag::Player))
                 {
@@ -71,14 +70,14 @@ void CollisionSystem::Update(float)
                     }
                 }
 
-                // === Bullet hits Enemy ===
-                if ((tagA == ObjectTag::Bullet && tagB == ObjectTag::Enemy) ||
-                    (tagA == ObjectTag::Enemy && tagB == ObjectTag::Bullet))
+                // Bullet hits Enemy 
+                if ((tagA == ObjectTag::Bullet && (tagB == ObjectTag::Enemy || tagB == ObjectTag::EnemyPlayer)) ||
+                    ((tagA == ObjectTag::Enemy || tagA == ObjectTag::EnemyPlayer) && tagB == ObjectTag::Bullet))
                 {
 
                     //std::cout << "BulletHit"; score
                     dae::GameObject* bullet = (tagA == ObjectTag::Bullet) ? objA : objB;
-                    dae::GameObject* enemy = (tagA == ObjectTag::Enemy) ? objA : objB;
+                    dae::GameObject* enemy = (tagA == ObjectTag::Enemy || tagA == ObjectTag::EnemyPlayer) ? objA : objB;
 
                     if (auto bulletComponent = bullet->GetComponent<dae::BulletComponent>())
                     {
@@ -114,7 +113,7 @@ void CollisionSystem::Update(float)
                                     }
                                 }
 
-                                // Award score to all players
+                               
                                 for (auto* obj : m_GameObjects)
                                 {
                                     if (!obj->IsMarkedForDeletion() && obj->GetTag() == ObjectTag::Player)
@@ -128,7 +127,7 @@ void CollisionSystem::Update(float)
                     }
                 }
 
-                // === Enemy bullet hits Player ===
+                // Enemy bullet hits Player 
                 if ((tagA == ObjectTag::EnemyBullet && tagB == ObjectTag::Player) ||
                     (tagA == ObjectTag::Player && tagB == ObjectTag::EnemyBullet))
                 {
@@ -147,7 +146,7 @@ void CollisionSystem::Update(float)
                     }
                 }
 
-                // === Beam hits Player ===
+                // Beam hits Player 
                 if ((tagA == ObjectTag::Beam && tagB == ObjectTag::Player) ||
                     (tagA == ObjectTag::Player && tagB == ObjectTag::Beam))
                 {

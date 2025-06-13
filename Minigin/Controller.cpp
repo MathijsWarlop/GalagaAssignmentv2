@@ -4,12 +4,12 @@
 
 
 Controller::Controller(int index)
-    : m_Index(index), m_Controller(nullptr)
+    : m_Index(index), m_pController(nullptr)
 {
     if (SDL_IsGameController(index))
     {
-        m_Controller = SDL_GameControllerOpen(index);
-        if (!m_Controller)
+        m_pController = SDL_GameControllerOpen(index);
+        if (!m_pController)
         {
             std::cerr << "Failed to open controller " << index << ": " << SDL_GetError() << std::endl;
         }
@@ -22,15 +22,15 @@ Controller::Controller(int index)
 
 Controller::~Controller()
 {
-    if (m_Controller)
+    if (m_pController)
     {
-        SDL_GameControllerClose(m_Controller);
+        SDL_GameControllerClose(m_pController);
     }
 }
 
 void Controller::ProcessInput()
 {
-    if (!m_Controller) return;
+    if (!m_pController) return;
 
     SDL_GameControllerUpdate();  
 
@@ -41,7 +41,7 @@ void Controller::ProcessInput()
 
     for (int button : allButtons)
     {
-        bool isPressed = SDL_GameControllerGetButton(m_Controller, static_cast<SDL_GameControllerButton>(button));
+        bool isPressed = SDL_GameControllerGetButton(m_pController, static_cast<SDL_GameControllerButton>(button));
         bool wasPressed = m_PreviousButtonStates[button];
 
         if (isPressed && !wasPressed)
@@ -90,3 +90,12 @@ int Controller::GetConnectedControllerCount()
 {
     return SDL_NumJoysticks();
 }
+bool Controller::IsButtonPressed(SDL_GameControllerButton button) const
+{
+    if (m_pController)
+    {
+        return SDL_GameControllerGetButton(m_pController, button) != 0;
+    }
+    return false;
+}
+

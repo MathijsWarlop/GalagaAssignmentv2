@@ -19,10 +19,10 @@ void ButterflyAttackState::Enter(EnemyAIComponent& enemy)
     auto startPos = obj->GetPosition();
     glm::vec2 P0 = startPos;
 
-    // Define control points relative to P0 for a nice swooping dive
-    glm::vec2 P1 = P0 + glm::vec2(100, 150);  // curve right and down
-    glm::vec2 P2 = P0 + glm::vec2(-100, 300); // curve left and further down
-    glm::vec2 P3 = P0 + glm::vec2(0, 400);    // end below starting point
+    // dive using bezier
+    glm::vec2 P1 = P0 + glm::vec2(100, 150);  
+    glm::vec2 P2 = P0 + glm::vec2(-100, 300); 
+    glm::vec2 P3 = P0 + glm::vec2(0, 400);    
 
     m_Path = std::make_shared<BezierPath>();
     m_Path->AddCurve(BezierCurve(P0, P1, P2, P3));

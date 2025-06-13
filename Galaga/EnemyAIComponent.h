@@ -63,11 +63,26 @@ public:
     ~EnemyAIComponent()
     {
         std::cout << "deleted";
+
+        // Optionally, set a flag that disables callback invocation if needed
+        // or check validity in the callback itself
+
         for (auto& cb : m_OnDestroyCallbacks)
         {
-            if (cb) cb(this);
+            if (cb)
+            {
+                try
+                {
+                    cb(this);
+                }
+                catch (...)
+                {
+                    // Handle exceptions or ignore them to avoid crash on shutdown
+                }
+            }
         }
     }
+
 
 
 private:
@@ -77,7 +92,6 @@ private:
     friend class EnteringState;
     friend class HoveringState;
 
-    // Data for state access
     float m_StartY{};
     
 

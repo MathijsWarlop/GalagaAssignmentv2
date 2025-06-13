@@ -10,9 +10,9 @@
 std::shared_ptr<dae::Font> dae::TextRendererComponent::m_Font = nullptr;
 
 dae::TextRendererComponent::TextRendererComponent(GameObject* pOwner, const std::string& text, float x, float y)
-    : BaseComponent(pOwner), m_Text(text), m_X(x), m_Y(y), m_Color{ 255,255,255,255 } // white color
+    : BaseComponent(pOwner), m_Text(text), m_X(x), m_Y(y)
 {
-    if (!m_Font)  // Load font only once
+    if (!m_Font)  //Load font only once
     {
         m_Font = dae::ResourceManager::GetInstance().LoadFont("Lingua.otf", 16);
     }

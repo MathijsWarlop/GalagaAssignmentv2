@@ -54,13 +54,12 @@ bool dae::SceneManager::RemoveScene(const std::string& name)
 	{
 		if (m_pActiveScene == it->get())
 		{
-			// Try to set active to another scene if any
-			m_pActiveScene = nullptr; // temporarily null
+			m_pActiveScene = nullptr; 
 			m_scenes.erase(it);
 
 			if (!m_scenes.empty())
 			{
-				m_pActiveScene = m_scenes.back().get(); // or choose which scene to activate
+				m_pActiveScene = m_scenes.back().get();
 			}
 			return true;
 		}
@@ -72,9 +71,6 @@ bool dae::SceneManager::RemoveScene(const std::string& name)
 	}
 	return false;
 }
-
-
-
 
 void dae::SceneManager::SetActiveScene(Scene* scene)
 {
@@ -95,22 +91,14 @@ void dae::SceneManager::SetActiveSceneByName(const std::string& name)
 	printf("[SceneManager] Scene not found: %s\n", name.c_str());
 }
 
-
 dae::Scene* dae::SceneManager::GetActiveScene()
 {
 	if (!m_scenes.empty())
 	{
-		return m_scenes.back().get(); // Returns the last added scene
+		return m_scenes.back().get(); 
 	}
 	return nullptr;
 }
 
 
-//void dae::SceneManager::Cleanup()
-//{
-//	for (auto& scene : m_scenes)
-//	{
-//		scene->Cleanup(); // Implement this in Scene
-//	}
-//}
-//
+

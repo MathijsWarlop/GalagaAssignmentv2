@@ -9,8 +9,9 @@
 class MenuSelectorComponent final : public dae::BaseComponent
 {
 public:
-    explicit MenuSelectorComponent(dae::GameObject* pOwner)
+    explicit MenuSelectorComponent(dae::GameObject* pOwner, SDL_GameController* pController = nullptr)
         : dae::BaseComponent(pOwner)
+        , m_pController(pController)
     {
     }
 
@@ -25,16 +26,19 @@ public:
             m_Initialized = true;
         }
 
-        if (IsKeyPressed(SDL_SCANCODE_DOWN) && !m_PreviousDown) Navigate(1);
-        if (IsKeyPressed(SDL_SCANCODE_UP) && !m_PreviousUp) Navigate(-1);
-        if (IsKeyPressed(SDL_SCANCODE_SPACE) && !m_PreviousReturn) Select();
+        bool downPressed = IsInputPressed(SDL_SCANCODE_DOWN, SDL_CONTROLLER_BUTTON_DPAD_DOWN);
+        bool upPressed = IsInputPressed(SDL_SCANCODE_UP, SDL_CONTROLLER_BUTTON_DPAD_UP);
+        bool aPressed = IsInputPressed(SDL_SCANCODE_SPACE, SDL_CONTROLLER_BUTTON_A);
 
-        m_PreviousDown = IsKeyPressed(SDL_SCANCODE_DOWN);
-        m_PreviousUp = IsKeyPressed(SDL_SCANCODE_UP);
-        m_PreviousReturn = IsKeyPressed(SDL_SCANCODE_SPACE);
+        if (downPressed && !m_PreviousDown) Navigate(1);
+        if (upPressed && !m_PreviousUp) Navigate(-1);
+        if (aPressed && !m_PreviousReturn) Select();
+
+        m_PreviousDown = downPressed;
+        m_PreviousUp = upPressed;
+        m_PreviousReturn = aPressed;
     }
 
-    // Accept raw pointer to GameObject (non-owning)
     void AddOption(dae::GameObject* option, std::function<void()> callback)
     {
         m_Options.push_back(option);
@@ -43,12 +47,17 @@ public:
 
     ~MenuSelectorComponent() override = default;
 
+    void SetController(SDL_GameController* pController)
+    {
+        m_pController = pController;
+    }
+
 private:
     void Navigate(int direction)
     {
-        SetOptionColor(m_SelectedIndex, { 255, 255, 255, 255 }); // White old
+        SetOptionColor(m_SelectedIndex, { 255, 255, 255, 255 }); 
         m_SelectedIndex = (m_SelectedIndex + direction + m_Options.size()) % m_Options.size();
-        SetOptionColor(m_SelectedIndex, { 255, 255, 0, 255 }); // Yellow new
+        SetOptionColor(m_SelectedIndex, { 255, 255, 0, 255 });
     }
 
     void Select()
@@ -67,14 +76,27 @@ private:
         }
     }
 
-    static bool IsKeyPressed(SDL_Scancode key)
+    bool IsInputPressed(SDL_Scancode key, SDL_GameControllerButton button)
     {
         const Uint8* state = SDL_GetKeyboardState(nullptr);
-        return state[key];
+        bool keyPressed = state[key] != 0;
+
+        auto controller = dae::InputManager::GetInstance().GetController(0); 
+        bool buttonPressed = controller ? controller->IsButtonPressed(button) : false;
+
+        return keyPressed || buttonPressed;
+    }
+
+
+    bool IsControllerButtonPressed(SDL_GameControllerButton button) const
+    {
+        if (!m_pController)
+            return false;
+        return SDL_GameControllerGetButton(m_pController, button) != 0;
     }
 
 private:
-    std::vector<dae::GameObject*> m_Options;              // raw pointers, non-owning
+    std::vector<dae::GameObject*> m_Options;              
     std::vector<std::function<void()>> m_Callbacks;
     size_t m_SelectedIndex{ 0 };
     bool m_Initialized = false;
@@ -82,4 +104,6 @@ private:
     bool m_PreviousDown = false;
     bool m_PreviousUp = false;
     bool m_PreviousReturn = false;
+
+    SDL_GameController* m_pController{ nullptr };  
 };

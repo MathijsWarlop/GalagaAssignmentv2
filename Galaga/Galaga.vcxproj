@@ -19,6 +19,7 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="..\Minigin\ColliderComponent.cpp" />
     <ClCompile Include="BeeAttackState.cpp" />
     <ClCompile Include="BossAttackState.cpp" />
     <ClCompile Include="ButterflyAttackState.cpp" />
@@ -33,10 +34,13 @@
     <ClCompile Include="WaveManager.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\Minigin\ColliderComponent.h" />
     <ClInclude Include="..\Minigin\Commands.h" />
     <ClInclude Include="..\Minigin\EnemyBulletComponent.h" />
     <ClInclude Include="..\Minigin\HealthComponent.h" />
     <ClInclude Include="..\Minigin\HealthObserver.h" />
+    <ClInclude Include="..\Minigin\ObjectTag.h" />
+    <ClInclude Include="..\Minigin\ScoreComponent.h" />
     <ClInclude Include="..\Minigin\ScoreObserver.h" />
     <ClInclude Include="BeeAttackState.h" />
     <ClInclude Include="BezierCurve.h" />

@@ -29,11 +29,13 @@ public:
     int GetIndex() const;
     static int GetConnectedControllerCount();
 
+    bool IsButtonPressed(SDL_GameControllerButton button) const;
+
+
 private:
     int m_Index;
-    SDL_GameController* m_Controller;
+    SDL_GameController* m_pController;
     
-    //std::unordered_map<int, bool> m_HoldCommandsInProgress; // track holdstates
     std::unordered_map<int, bool> m_PreviousButtonStates; // Track previous state
     std::unordered_map<int, std::unique_ptr<Command>> m_PressCommands;
     std::unordered_map<int, std::unique_ptr<Command>> m_HoldCommands;

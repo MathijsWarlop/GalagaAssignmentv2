@@ -6,7 +6,6 @@
 namespace dae {
     class BulletComponent final : public BaseComponent {
     public:
-        // Add default nullptr for statsHolder
         BulletComponent(dae::GameObject* owner, float speedY, BulletStatsHolderComponent* statsHolder = nullptr)
             : BaseComponent(owner), m_SpeedY(speedY), m_StatsHolder(statsHolder) {
         }
@@ -17,7 +16,6 @@ namespace dae {
             float newY = pos.y + m_SpeedY * deltaTime;
             GetOwner()->SetPosition(pos.x, newY);
 
-            // If bullet goes off screen, mark it for deletion and trigger callback
             if (newY < -10)
             {
                 if (m_StatsHolder)
@@ -27,22 +25,18 @@ namespace dae {
                 }
 
                 GetOwner()->MarkForDeletion();
-
                 
             }
         }
 
-        // Setter for the destroy callback
         void SetDestroyCallback(const std::function<void()>& callback) {
             m_DestroyCallback = callback;
         }
 
-        // Getter for the destroy callback
         std::function<void()> GetDestroyCallback() const {
             return m_DestroyCallback;
         }
 
-        // Optional setter for the stats holder, in case you want to set it later
         void SetStatsHolder(BulletStatsHolderComponent* statsHolder) {
             m_StatsHolder = statsHolder;
         }

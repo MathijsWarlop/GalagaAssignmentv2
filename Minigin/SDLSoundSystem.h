@@ -3,9 +3,9 @@
 #include <string>
 #include <SDL.h>
 #include <iostream>
-#include <thread>
-#include <chrono>
+#include <vector>
 #include <mutex>
+#include <memory>
 
 class sdl_sound_system final : public SoundSystem
 {
@@ -16,7 +16,7 @@ public:
             std::cerr << "SDL_Init failed! SDL_Error: " << SDL_GetError() << std::endl;
         }
 
-        SDL_AudioSpec desiredSpec;
+        SDL_AudioSpec desiredSpec{};
         desiredSpec.freq = 44100;
         desiredSpec.format = AUDIO_S16SYS;
         desiredSpec.channels = 2;
@@ -24,7 +24,9 @@ public:
         desiredSpec.callback = audioCallback;
         desiredSpec.userdata = this;
 
-        audioDevice = SDL_OpenAudioDevice(NULL, 0, &desiredSpec, &obtainedSpec, 0);
+
+
+        audioDevice = SDL_OpenAudioDevice(nullptr, 0, &desiredSpec, &obtainedSpec, 0);
         if (audioDevice == 0) {
             std::cerr << "SDL_OpenAudioDevice failed! SDL_Error: " << SDL_GetError() << std::endl;
         }
@@ -32,11 +34,55 @@ public:
 
     ~sdl_sound_system() override
     {
-        for (auto& [id, data] : soundBuffers) {
-            SDL_FreeWAV(data.originalBuffer); // Free the original buffer
+      
+        if (audioDevice != 0)
+            SDL_PauseAudioDevice(audioDevice, 1);
+
+        SDL_Delay(10); //wait for audio thread to notice pause
+
+
+        {
+            std::lock_guard lock(soundMutex);
+            activeSounds.clear();  //Clear active sounds safely
         }
-        SDL_CloseAudioDevice(audioDevice);
+
+        for (auto& [id, data] : soundBuffers) {
+            SDL_FreeWAV(data.originalBuffer);
+        }
+        soundBuffers.clear();
+
+        if (audioDevice != 0)
+            SDL_CloseAudioDevice(audioDevice);
+
         SDL_Quit();
+    }
+
+
+    void play(const sound_id id, const float volume, bool loop)
+    {
+        if (_isMuted) return;
+
+        auto it = soundBuffers.find(id);
+        if (it == soundBuffers.end()) return;
+
+        const auto& sound = it->second;
+
+        // Copy original WAV buffer into a vector
+        std::vector<Uint8> bufferClone(sound.originalLength);
+        std::copy(sound.originalBuffer, sound.originalBuffer + sound.originalLength, bufferClone.begin());
+
+        auto sharedBuffer = std::make_shared<std::vector<Uint8>>(std::move(bufferClone));
+
+        std::lock_guard lock(soundMutex);
+        activeSounds.emplace_back(PlayingSound{
+            sharedBuffer,
+            0,
+            sound.originalLength,
+            volume,
+            loop
+            });
+
+        SDL_PauseAudioDevice(audioDevice, 0); 
     }
 
     void addSound(const sound_id id, const std::string& filePath) override
@@ -48,52 +94,9 @@ public:
             std::cerr << "Failed to load sound " << filePath << ": " << SDL_GetError() << std::endl;
             return;
         }
+        data.originalLength = data.length;
 
-        data.buffer = data.originalBuffer;
-        data.originalLength = data.length;  // Save the original length
-        soundBuffers[id] = data;
-    }
-
-    float currentVolume = 1.0f; // Add this to the class
-
-    void play(const sound_id id, const float volume) override
-    {
-        if (_isMuted) return; // NEW: respect mute
-
-        auto it = soundBuffers.find(id);
-        if (it == soundBuffers.end()) return;
-
-        auto& sound = it->second;
-
-        Uint8* clonedBuffer = new Uint8[sound.originalLength];
-        std::memcpy(clonedBuffer, sound.originalBuffer, sound.originalLength);
-
-        activeSounds.push_back(PlayingSound{
-            clonedBuffer,
-            sound.originalLength,
-            volume
-            });
-
-        SDL_PauseAudioDevice(audioDevice, 0);
-    }
-
-
-
-
-    void checkIfPlaying()
-    {
-        while (true)
-        {
-            // Check the audio device's playback state
-            if (SDL_GetAudioDeviceStatus(audioDevice) != SDL_AUDIO_PLAYING)
-            {
-                // If not playing, break the loop
-                break;
-            }
-
-            // Wait for some time before checking again
-            SDL_Delay(100);  // Check every 100ms
-        }
+        soundBuffers[id] = std::move(data);
     }
 
     void toggleMute() override
@@ -107,77 +110,84 @@ public:
         return _isMuted;
     }
 
-
 private:
-    SDL_AudioDeviceID audioDevice;
-    SDL_AudioSpec obtainedSpec, wavSpec;
+    SDL_AudioDeviceID audioDevice = 0;
+    SDL_AudioSpec obtainedSpec{};
+    SDL_AudioSpec wavSpec{};
 
     struct SoundData {
         Uint8* originalBuffer = nullptr;
-        Uint8* buffer = nullptr;
         Uint32 length = 0;
         Uint32 originalLength = 0;
     };
 
-    std::unordered_map<sound_id, SoundData> soundBuffers;
-    
     struct PlayingSound {
-        Uint8* buffer;
-        Uint32 length;
-        float volume;
+        std::shared_ptr<std::vector<Uint8>> buffer;
+        Uint32 position = 0;
+        Uint32 length = 0;
+        float volume = 1.0f;
+        bool loop = false;
     };
 
+    std::unordered_map<sound_id, SoundData> soundBuffers;
     std::vector<PlayingSound> activeSounds;
     std::mutex soundMutex;
 
-    bool _isMuted = false; 
+    bool _isMuted = false;
 
     static void audioCallback(void* userdata, Uint8* stream, int len)
     {
         auto* system = static_cast<sdl_sound_system*>(userdata);
+
         SDL_memset(stream, 0, len);
 
-        //std::lock_guard lock(system->soundMutex);
+        std::lock_guard lock(system->soundMutex);
 
-        for (auto it = system->activeSounds.begin(); it != system->activeSounds.end(); ) {
+        if (system->_isMuted) {
+            // Skip all mixing if muted
+            return;
+        }
+
+        for (auto it = system->activeSounds.begin(); it != system->activeSounds.end();) {
             auto& sound = *it;
-            int toCopy = std::min(len, static_cast<int>(sound.length));
 
-            for (int i = 0; i < toCopy; i += 4) // 4 bytes = 2 samples (L + R)
+            int bytesLeft = static_cast<int>(sound.length - sound.position);
+            int toCopy = std::min(len, bytesLeft);
+
+            // Mix samples with volume
+            for (int i = 0; i < toCopy; i += 4) // 4 bytes per frame (stereo, 16-bit)
             {
-                Sint16* srcSampleLeft = (Sint16*)(sound.buffer + i);
-                Sint16* srcSampleRight = (Sint16*)(sound.buffer + i + 2);
+                Sint16* srcLeft = reinterpret_cast<Sint16*>(sound.buffer->data() + sound.position + i);
+                Sint16* srcRight = reinterpret_cast<Sint16*>(sound.buffer->data() + sound.position + i + 2);
+                Sint16* dstLeft = reinterpret_cast<Sint16*>(stream + i);
+                Sint16* dstRight = reinterpret_cast<Sint16*>(stream + i + 2);
 
-                Sint16* dstSampleLeft = (Sint16*)(stream + i);
-                Sint16* dstSampleRight = (Sint16*)(stream + i + 2);
+                Sint32 mixedLeft = *dstLeft + static_cast<Sint16>((*srcLeft) * sound.volume);
+                Sint32 mixedRight = *dstRight + static_cast<Sint16>((*srcRight) * sound.volume);
 
-                // Apply volume and mix left channel
-                Sint32 mixedLeft = *dstSampleLeft + static_cast<Sint16>((*srcSampleLeft) * sound.volume);
-                if (mixedLeft > INT16_MAX) mixedLeft = INT16_MAX;
-                if (mixedLeft < INT16_MIN) mixedLeft = INT16_MIN;
-                *dstSampleLeft = static_cast<Sint16>(mixedLeft);
-
-                // Apply volume and mix right channel
-                Sint32 mixedRight = *dstSampleRight + static_cast<Sint16>((*srcSampleRight) * sound.volume);
-                if (mixedRight > INT16_MAX) mixedRight = INT16_MAX;
-                if (mixedRight < INT16_MIN) mixedRight = INT16_MIN;
-                *dstSampleRight = static_cast<Sint16>(mixedRight);
+                *dstLeft = static_cast<Sint16>(std::clamp(mixedLeft, static_cast<Sint32>(INT16_MIN), static_cast<Sint32>(INT16_MAX)));
+                *dstRight = static_cast<Sint16>(std::clamp(mixedRight, static_cast<Sint32>(INT16_MIN), static_cast<Sint32>(INT16_MAX)));
             }
 
+            sound.position += toCopy;
 
-            sound.buffer += toCopy;
-            sound.length -= toCopy;
-
-            if (sound.length == 0)
-                it = system->activeSounds.erase(it);
-            else
+            if (sound.position >= sound.length) {
+                if (sound.loop) {
+                    sound.position = 0; // Loop back
+                    ++it;
+                }
+                else {
+                    it = system->activeSounds.erase(it);
+                }
+            }
+            else {
                 ++it;
+            }
         }
 
         if (system->activeSounds.empty()) {
-            SDL_PauseAudioDevice(system->audioDevice, 1);
+            SDL_PauseAudioDevice(system->audioDevice, 1); // Pause when idle
         }
     }
-
 
 };

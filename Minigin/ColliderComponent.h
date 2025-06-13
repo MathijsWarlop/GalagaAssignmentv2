@@ -13,7 +13,6 @@ struct Rect
 class ColliderComponent : public dae::BaseComponent
 {
 public:
-    // Constructor
     ColliderComponent(dae::GameObject* pOwner, float width, float height, float offsetX = 0.f, float offsetY = 0.f)
         : BaseComponent(pOwner), m_Width(width), m_Height(height), m_OffsetX(offsetX), m_OffsetY(offsetY) {
     }
@@ -29,10 +28,8 @@ public:
         m_OffsetY = offsetY;
     }
 
-    // Deleted copy constructor
     ColliderComponent(const ColliderComponent&) = delete;
 
-    // Getter and render method
     Rect GetAABB() const;
     void Render() const override;
 

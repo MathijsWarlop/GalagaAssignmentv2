@@ -71,7 +71,7 @@ void InitGame(Scene& scene)
 
 	scene.Add(std::move(obj));
 }
-//the default 1 player using keyboard scene
+
 void loadSinglePlayer()
 {
 	auto& sceneManager = dae::SceneManager::GetInstance();
@@ -83,36 +83,13 @@ void loadSinglePlayer()
 	// Create new scene
 	auto& scene = sceneManager.CreateScene("SinglePlayer");
 
-	// === Core Systems ===
+	// Core Systems 
 	{
 		InitGame(scene);
 		
-	
-
-		
-
 	}
 
-	// === BulletStatsManager ===
-	//auto bulletStats = std::make_unique<BulletStatsManager>();
-	//
-	//auto statsObj = std::make_unique<dae::GameObject>();
-	//
-	//// Add the manager as a member to the GameObject (like as a component or member)
-	//statsObj->AddComponent<BulletStatsHolderComponent>(*bulletStats); // pass by reference
-	//
-	//// Store the manager inside the GameObject (optional, if you want)
-	//// or just keep it local here if the lifetime is managed externally
-	//
-	//scene.Add(std::move(statsObj));
-
-
-
-	//auto flushObj = std::make_unique<dae::GameObject>();
-	//flushObj->AddComponent<VisualEffectFlushComponent>();
-	//scene.Add(std::move(flushObj));
-
-	// === Background ===
+	// Background
 	{
 		auto bg = std::make_unique<dae::GameObject>();
 		bg->SetPosition(0, -640);
@@ -121,7 +98,7 @@ void loadSinglePlayer()
 		scene.Add(std::move(bg));
 	}
 
-	// === Wave Manager ===
+	// Wave Manager
 	
 	std::unique_ptr<dae::GameObject> waveMgrObj = std::make_unique<dae::GameObject>();
 	WaveManagerComponent* waveMgrComp = waveMgrObj->AddComponent<WaveManagerComponent>();
@@ -130,15 +107,15 @@ void loadSinglePlayer()
 
 	
 
-	// === FPS Counter ===
-	//{
-	//	auto fps = std::make_unique<dae::GameObject>();
-	//	fps->AddComponent<FPSCounterComponent>();
-	//	fps->AddComponent<dae::TextRendererComponent>("FPS: 0", 2.f, 2.f);
-	//	scene.Add(std::move(fps));
-	//}
+	// FPS Counter 
+	{
+		auto fps = std::make_unique<dae::GameObject>();
+		fps->AddComponent<FPSCounterComponent>();
+		fps->AddComponent<dae::TextRendererComponent>("FPS: 0", 2.f, 2.f);
+		scene.Add(std::move(fps));
+	}
 
-	// === UI Help Text ===
+	// UI Help Text 
 	{
 		auto helpText = std::make_unique<dae::GameObject>();
 		helpText->AddComponent<dae::TextRendererComponent>("W-D to move", 2.f, 20.f);
@@ -146,7 +123,7 @@ void loadSinglePlayer()
 		scene.Add(std::move(helpText));
 	}
 
-	// === UI Elements (Health, Score, Life Icons) ===
+	// UI Elements (Health, Score, Life Icons) 
 
 	// Health label
 	auto healthLabel = std::make_unique<dae::GameObject>();
@@ -175,18 +152,18 @@ void loadSinglePlayer()
 		icon->SetPosition(20.f + i * 30.f, 430.f);
 		lifeIcons.push_back(std::move(icon));
 	}
-	// ==Accursy
+	//Accursy
 
 	auto bulletStats = std::make_unique<BulletStatsManager>();
 
-	// === Player Setup ===
+	//  Player Setup 
 	auto ship = std::make_unique<dae::GameObject>();
 	auto* shipPtr = ship.get();
 
 	ship->SetTexture("ship.png");
 	ship->SetPosition(300, 400);
 	ship->SetTag(ObjectTag::Player);
-	ship->AddComponent<dae::HealthComponent>(1); // change later
+	ship->AddComponent<dae::HealthComponent>(4); // change later
 	ship->AddComponent<dae::ScoreComponent>();
 	ship->AddComponent<ColliderComponent>(32.f, 32.f);
 	ship->AddComponent<BulletStatsHolderComponent>();
@@ -217,7 +194,7 @@ void loadSinglePlayer()
 		scene.Add(std::move(icon));
 	}
 
-	// === Input Binding ===
+	// Input Binding 
 	constexpr float moveSpeed = 5.0f;
 	auto& input = dae::InputManager::GetInstance();
 
@@ -231,24 +208,17 @@ void loadSinglePlayer()
 	input.BindCommand(SDL_CONTROLLER_BUTTON_DPAD_RIGHT, nullptr, std::make_unique<MoveCommand>(shipPtr, glm::vec2{ 1, 0 }, moveSpeed), nullptr, true);
 	input.BindCommand(SDL_CONTROLLER_BUTTON_A, std::make_unique<ShootCommand>(shipPtr), nullptr, nullptr, true);
 
-	// Mute/Unmute Toggle with F2
-	input.BindCommand(SDL_SCANCODE_F2, std::make_unique<ToggleMuteCommand>(), nullptr, nullptr, false);
+	
 
 	// Skip wave f1
 	input.BindCommand(SDL_SCANCODE_F1, std::make_unique<SkipWaveCommand>(waveMgrComp), nullptr, nullptr, false);
 
 
 
-	// === Sound System ===
-	service_locator::register_sound_system(std::make_unique<sdl_sound_system>());
-	auto& soundSystem = service_locator::get_sound_system();
-	soundSystem.addSound(1, "../Data/Sound/laser_default.wav");
-	soundSystem.addSound(2, "../Data/Sound/galaga_destroyed.wav");
-	soundSystem.addSound(3, "../Data/Sound/bossgalaga_destroyed.wav");
 
 
 
-	// === Activate Scene ===
+	// Activate Scene 
 	sceneManager.SetActiveSceneByName("SinglePlayer");
 }
 
@@ -263,10 +233,6 @@ void loadMultiplayer()
 
 	// Collision updater
 	{
-		//auto collisionUpdater = std::make_unique<dae::GameObject>();
-		//collisionUpdater->AddComponent<CollisionSystemUpdaterComponent>();
-		//scene.Add(std::move(collisionUpdater));
-
 		InitGame(scene);
 		
 	}
@@ -288,7 +254,7 @@ void loadMultiplayer()
 		scene.Add(std::move(fpsCounterObject));
 	}
 
-	// --- PLAYER 1 UI ---
+	// PLAYER 1 UI
 	std::vector<std::unique_ptr<dae::GameObject>> p1UIObjects;
 
 	{
@@ -316,7 +282,7 @@ void loadMultiplayer()
 		for (auto& obj : p1UIObjects)
 			scene.Add(std::move(obj));
 
-		// --- PLAYER 1 SHIP ---
+		// PLAYER 1 SHIP
 		auto ship1 = std::make_unique<dae::GameObject>();
 		ship1->SetTexture("ship.png");
 		ship1->SetPosition(200, 400);
@@ -336,7 +302,7 @@ void loadMultiplayer()
 		dae::GameObject* ship1Ptr = ship1.get();
 		scene.Add(std::move(ship1));
 
-		// --- PLAYER 2 UI ---
+		// PLAYER 2 UI
 		std::vector<std::unique_ptr<dae::GameObject>> p2UIObjects;
 
 		
@@ -360,7 +326,7 @@ void loadMultiplayer()
 			for (auto& icon : p2LifeIcons)
 				p2UIObjects.push_back(std::move(icon));
 
-			// Raw pointers for observers (extract BEFORE moving to scene)
+			// Raw pointers for observers 
 			dae::GameObject* p2HealthTextPtr = p2UIObjects[0].get();
 			dae::GameObject* p2ScoreTextPtr = p2UIObjects[1].get();
 			std::vector<dae::GameObject*> p2LifeIconPtrs;
@@ -372,7 +338,7 @@ void loadMultiplayer()
 				scene.Add(std::move(obj));
 
 
-			// --- PLAYER 2 SHIP ---
+			// PLAYER 2 SHIP 
 			auto ship2 = std::make_unique<dae::GameObject>();
 			ship2->SetTexture("ship.png");
 			ship2->SetPosition(400, 400);
@@ -391,14 +357,28 @@ void loadMultiplayer()
 			dae::GameObject* ship2Ptr = ship2.get();
 			scene.Add(std::move(ship2));
 
-			// Input manager bindings
 			auto& input = dae::InputManager::GetInstance();
 			constexpr float moveSpeed = 5.0f;
 
-			// Player 1 Keyboard
+			// Player 1 Keyboard/second controller
 			input.BindCommand(SDL_SCANCODE_LEFT, nullptr, std::make_unique<MoveCommand>(ship1Ptr, glm::vec2{ -1, 0 }, moveSpeed), nullptr, false);
 			input.BindCommand(SDL_SCANCODE_RIGHT, nullptr, std::make_unique<MoveCommand>(ship1Ptr, glm::vec2{ 1, 0 }, moveSpeed), nullptr, false);
 			input.BindCommand(SDL_SCANCODE_SPACE, std::make_unique<ShootCommand>(ship1Ptr), nullptr, nullptr, false);
+
+			const auto& controllers = input.GetControllers();
+
+			if (controllers.size() > 1)
+			{
+				std::cout << "binding second controller.\n";
+				input.BindCommand(SDL_CONTROLLER_BUTTON_DPAD_LEFT, nullptr, std::make_unique<MoveCommand>(ship1Ptr, glm::vec2{ -1, 0 }, moveSpeed), nullptr, true, 1);
+				input.BindCommand(SDL_CONTROLLER_BUTTON_DPAD_RIGHT, nullptr, std::make_unique<MoveCommand>(ship1Ptr, glm::vec2{ 1, 0 }, moveSpeed), nullptr, true, 1);
+				input.BindCommand(SDL_CONTROLLER_BUTTON_A, std::make_unique<ShootCommand>(ship1Ptr), nullptr, nullptr, true, 1);
+			}
+			else
+			{
+				std::cout << "Second controller not detected or not connected. Player 1 controller commands not bound.\n";
+			}
+
 
 			// Player 2 Controller
 			input.BindCommand(SDL_CONTROLLER_BUTTON_DPAD_LEFT, nullptr, std::make_unique<MoveCommand>(ship2Ptr, glm::vec2{ -1, 0 }, moveSpeed), nullptr, true);
@@ -408,12 +388,7 @@ void loadMultiplayer()
 			// Mute/Unmute Toggle with F2
 			input.BindCommand(SDL_SCANCODE_F2, std::make_unique<ToggleMuteCommand>(), nullptr, nullptr, false);
 
-			// Sounds
-			service_locator::register_sound_system(std::make_unique<sdl_sound_system>());
-			auto& soundSystem = service_locator::get_sound_system();
-			soundSystem.addSound(1, "../Data/Sound/laser_default.wav");
-			soundSystem.addSound(2, "../Data/Sound/galaga_destroyed.wav");
-			soundSystem.addSound(3, "../Data/Sound/bossgalaga_destroyed.wav");
+			
 
 			// Wave manager
 			auto waveManagerObject = std::make_unique<dae::GameObject>();
@@ -421,10 +396,11 @@ void loadMultiplayer()
 			waveManager->Initialize(scene);
 			scene.Add(std::move(waveManagerObject));
 
-			// Set player 1 as main player (optional)
+			// Skip wave f1
+			input.BindCommand(SDL_SCANCODE_F1, std::make_unique<SkipWaveCommand>(waveManager), nullptr, nullptr, false);
+
 			scene.SetPlayer(ship1Ptr);
 
-			// Activate the scene
 			sceneManager.SetActiveSceneByName("MultiPlayer");
 		
 	}
@@ -441,10 +417,10 @@ void loadVersus()
 	// Create the new scene
 	auto& scene = sceneManager.CreateScene("Versus");
 
-	// === Core Systems ===
+	// Core Systems 
 	InitGame(scene);
 
-	// === Background ===
+	// Background 
 	{
 		auto bg = std::make_unique<dae::GameObject>();
 		bg->SetPosition(0, -640);
@@ -453,7 +429,7 @@ void loadVersus()
 		scene.Add(std::move(bg));
 	}
 
-	// === FPS Counter ===
+	// FPS Counter 
 	{
 		auto fps = std::make_unique<dae::GameObject>();
 		fps->AddComponent<FPSCounterComponent>();
@@ -461,7 +437,7 @@ void loadVersus()
 		scene.Add(std::move(fps));
 	}
 
-	// === UI Help Text ===
+	// UI Help Text 
 	{
 		auto helpText = std::make_unique<dae::GameObject>();
 		helpText->AddComponent<dae::TextRendererComponent>("WASD to move", 2.f, 20.f);
@@ -469,7 +445,7 @@ void loadVersus()
 		scene.Add(std::move(helpText));
 	}
 
-	// === UI Elements (Health, Score, Life Icons) ===
+	// UI Elements (Health, Score, Life Icons) 
 	std::unique_ptr<dae::GameObject> healthUI, scoreUI;
 	std::vector<std::unique_ptr<dae::GameObject>> lifeIcons;
 
@@ -487,7 +463,7 @@ void loadVersus()
 		lifeIcons.push_back(std::move(icon));
 	}
 
-	// === Player 1 ===
+	// Player 1 
 	dae::GameObject* p1Ptr = nullptr;
 	{
 		auto player1 = std::make_unique<dae::GameObject>();
@@ -523,7 +499,7 @@ void loadVersus()
 	for (auto& icon : lifeIcons)
 		scene.Add(std::move(icon));
 
-	// === Player 2 ===
+	// Player 2
 	{
 		auto player2 = std::make_unique<dae::GameObject>();
 		auto* p2Ptr = player2.get();
@@ -531,9 +507,9 @@ void loadVersus()
 		auto* sprite = player2->AddComponent<dae::SpriteSheetComponent>("Baddie1-Idle.png", 16, 16, 2, 0.9f);
 		sprite->SetScale(2.0f);
 		player2->SetPosition(400, 100);
-		player2->SetTag(ObjectTag::Enemy);
+		player2->SetTag(ObjectTag::EnemyPlayer);
 
-		player2->AddComponent<dae::HealthComponent>(4);
+		player2->AddComponent<dae::HealthComponent>(100);
 		player2->AddComponent<dae::ScoreComponent>();
 		player2->AddComponent<ColliderComponent>(32.f, 32.f);
 		player2->AddComponent<dae::ObserverComponent>();
@@ -542,38 +518,44 @@ void loadVersus()
 		CollisionSystem::GetInstance().AddGameObject(p2Ptr);
 		scene.Add(std::move(player2));
 
-		// === Input Binding: Player 2 (Controller) ===
+		// Input Binding: Player 2 (Controller) 
 		constexpr float enemySpeed = 2.f;
 		auto& input = dae::InputManager::GetInstance();
-		input.BindCommand(SDL_CONTROLLER_BUTTON_DPAD_LEFT, nullptr, std::make_unique<MoveCommand>(p2Ptr, glm::vec2{ -0.3f, 0.f }, enemySpeed), nullptr, true);
-		input.BindCommand(SDL_CONTROLLER_BUTTON_DPAD_RIGHT, nullptr, std::make_unique<MoveCommand>(p2Ptr, glm::vec2{ 0.3f, 0.f }, enemySpeed), nullptr, true);
+		input.BindCommand(SDL_CONTROLLER_BUTTON_DPAD_LEFT, nullptr, std::make_unique<MoveCommand>(p2Ptr, glm::vec2{ -1.2f, 0.f }, enemySpeed), nullptr, true);
+		input.BindCommand(SDL_CONTROLLER_BUTTON_DPAD_RIGHT, nullptr, std::make_unique<MoveCommand>(p2Ptr, glm::vec2{ 1.2f, 0.f }, enemySpeed), nullptr, true);
 		input.BindCommand(SDL_CONTROLLER_BUTTON_DPAD_UP, nullptr, std::make_unique<MoveCommand>(p2Ptr, glm::vec2{ 0.f, -0.3f }, enemySpeed), nullptr, true);
 		input.BindCommand(SDL_CONTROLLER_BUTTON_DPAD_DOWN, nullptr, std::make_unique<MoveCommand>(p2Ptr, glm::vec2{ 0.f, 0.3f }, enemySpeed), nullptr, true);
 		input.BindCommand(SDL_CONTROLLER_BUTTON_A, nullptr, std::make_unique<TriggerBeamCommand>(p2Ptr, p1Ptr), nullptr, true);
 	}
 
-	// === Input Binding: Player 1 (Keyboard) ===
+	// Input Binding: Player 1 (Keyboard and contoller )
 	{
 		constexpr float moveSpeed = 5.0f;
 		auto& input = dae::InputManager::GetInstance();
 
-		input.BindCommand(SDL_SCANCODE_A, nullptr, std::make_unique<MoveCommand>(p1Ptr, glm::vec2{ -1, 0 }, moveSpeed), nullptr, false);
-		input.BindCommand(SDL_SCANCODE_D, nullptr, std::make_unique<MoveCommand>(p1Ptr, glm::vec2{ 1, 0 }, moveSpeed), nullptr, false);
-		input.BindCommand(SDL_SCANCODE_W, nullptr, std::make_unique<MoveCommand>(p1Ptr, glm::vec2{ 0, -1 }, moveSpeed), nullptr, false);
-		input.BindCommand(SDL_SCANCODE_S, nullptr, std::make_unique<MoveCommand>(p1Ptr, glm::vec2{ 0, 1 }, moveSpeed), nullptr, false);
-		input.BindCommand(SDL_SCANCODE_J, std::make_unique<ShootCommand>(p1Ptr), nullptr, nullptr, false);
+
+		// Player 1 Keyboard/second controller
+		input.BindCommand(SDL_SCANCODE_LEFT, nullptr, std::make_unique<MoveCommand>(p1Ptr, glm::vec2{ -1, 0 }, moveSpeed), nullptr, false);
+		input.BindCommand(SDL_SCANCODE_RIGHT, nullptr, std::make_unique<MoveCommand>(p1Ptr, glm::vec2{ 1, 0 }, moveSpeed), nullptr, false);
+		input.BindCommand(SDL_SCANCODE_SPACE, std::make_unique<ShootCommand>(p1Ptr), nullptr, nullptr, false);
+
+		//add second controller if there is one
+		const auto& controllers = input.GetControllers();
+		if (controllers.size() > 1)
+		{
+			std::cout << "binding second controller.\n";
+			// Bind Player 1 controller commands to controller index 1 (second controller)
+			input.BindCommand(SDL_CONTROLLER_BUTTON_DPAD_LEFT, nullptr, std::make_unique<MoveCommand>(p1Ptr, glm::vec2{ -1, 0 }, moveSpeed), nullptr, true, 1);
+			input.BindCommand(SDL_CONTROLLER_BUTTON_DPAD_RIGHT, nullptr, std::make_unique<MoveCommand>(p1Ptr, glm::vec2{ 1, 0 }, moveSpeed), nullptr, true, 1);
+			input.BindCommand(SDL_CONTROLLER_BUTTON_A, std::make_unique<ShootCommand>(p1Ptr), nullptr, nullptr, true, 1);
+		}
+		else
+		{
+			std::cout << "Second controller not detected or not connected. Player 1 controller commands not bound.\n";
+		}
 	}
 
-	// === Sound System ===
-	{
-		service_locator::register_sound_system(std::make_unique<sdl_sound_system>());
-		auto& soundSystem = service_locator::get_sound_system();
-		soundSystem.addSound(1, "../Data/Sound/laser_default.wav");
-		soundSystem.addSound(2, "../Data/Sound/galaga_destroyed.wav");
-		soundSystem.addSound(3, "../Data/Sound/bossgalaga_destroyed.wav");
-	}
-
-	// === Activate Scene ===
+	// Activate Scene 
 	sceneManager.SetActiveSceneByName("Versus");
 }
 
@@ -585,6 +567,16 @@ void loadStartMenu()
 
 	auto& scene = sceneManager.CreateScene("StartMenu");
 
+	// === Sound System ===
+	service_locator::register_sound_system(std::make_unique<sdl_sound_system>());
+	auto& soundSystem = service_locator::get_sound_system();
+	soundSystem.addSound(1, "../Data/Sound/laser_default.wav");
+	soundSystem.addSound(2, "../Data/Sound/galaga_destroyed.wav");
+	soundSystem.addSound(3, "../Data/Sound/bossgalaga_destroyed.wav");
+	soundSystem.addSound(4, "../Data/Sound/Music.wav");
+
+	soundSystem.play(4, 0.15f, true);
+
 	//GalagaLogo.png
 	auto logo = std::make_unique<dae::GameObject>();
 	logo->SetPosition(180, 70);
@@ -592,30 +584,27 @@ void loadStartMenu()
 	sprite->SetScale(0.5f);
 
 	scene.Add(std::move(logo));
-	//logo->SetTexture("GalagaLogo.png");
-
-	//logo->SetTexture("GalagaLogo.png");
 
 	// Create the menu GameObject with MenuSelectorComponent
 	auto menuGO = std::make_unique<dae::GameObject>();
 	auto menuSelector = menuGO->AddComponent<MenuSelectorComponent>();
 
-	// Create option 1
+	// Create option 1 - lod single player
 	auto option1 = std::make_unique<dae::GameObject>();
 	option1->AddComponent<dae::TextRendererComponent>("Single Player", 200.f, 200.f);
 	auto option1Ptr = option1.get();
 
-	// Create option 2
+	// Create option 2 - load multiplayr
 	auto option2 = std::make_unique<dae::GameObject>();
 	option2->AddComponent<dae::TextRendererComponent>("Multi Player", 200.f, 250.f);
 	auto option2Ptr = option2.get();
 
-	// Create option 3 - Load Verses (moved above Quit)
+	// Create option 3 - Load Verses 
 	auto option3 = std::make_unique<dae::GameObject>();
 	option3->AddComponent<dae::TextRendererComponent>("Load Verses", 200.f, 300.f);
 	auto option3Ptr = option3.get();
 
-	// Create option 4 - Quit (moved down)
+	// Create option 4 - Quit
 	auto option4 = std::make_unique<dae::GameObject>();
 	option4->AddComponent<dae::TextRendererComponent>("Quit", 200.f, 350.f);
 	auto option4Ptr = option4.get();
@@ -647,10 +636,11 @@ void loadStartMenu()
 		SDL_PushEvent(&quitEvent);
 		});
 
-	// Add the menu GameObject itself
 	scene.Add(std::move(menuGO));
+	auto& input = dae::InputManager::GetInstance();
+	// Mute/Unmute Toggle with F2
+	input.BindCommand(SDL_SCANCODE_F2, std::make_unique<ToggleMuteCommand>(), nullptr, nullptr, false);
 
-	// Activate the StartMenu scene
 	sceneManager.SetActiveSceneByName("StartMenu");
 }
 
@@ -660,21 +650,21 @@ void loadGameOver(int score, float accuracy)
 	auto& scene = sceneManager.CreateScene("GameOver");
 
 	dae::InputManager::GetInstance().ClearBindings();
-	// --- Text: Game Over ---
+	// Text: Game Over 
 	{
 		auto gameOverText = std::make_unique<dae::GameObject>();
 		gameOverText->AddComponent<dae::TextRendererComponent>("Game Over", 100.f, 150.f);
 		scene.Add(std::move(gameOverText));
 	}
 
-	// --- Text: Score ---
+	// Text: Score 
 	{
 		auto scoreText = std::make_unique<dae::GameObject>();
 		scoreText->AddComponent<dae::TextRendererComponent>("Score: " + std::to_string(score), 200.f, 200.f);
 		scene.Add(std::move(scoreText));
 	}
 
-	// --- Text: Accuracy ---
+	// Text: Accuracy 
 	{
 		auto accuracyText = std::make_unique<dae::GameObject>();
 		std::string accuracyStr = "Accuracy: " + std::to_string(accuracy) + "%";
@@ -682,15 +672,12 @@ void loadGameOver(int score, float accuracy)
 		scene.Add(std::move(accuracyText));
 	}
 
-	// --- Initials Input ---
+	// Initials Input 
 	dae::GameObject* initialsGO = nullptr;
 	InitialsInputComponent* initialsInput = nullptr;
 	{
 		auto go = std::make_unique<dae::GameObject>();
 		initialsInput = go->AddComponent<InitialsInputComponent>();
-
-		// Positioning inside InitialsInputComponent::UpdateText should show the initials text visibly.
-		// If you want to specify position here, you could add a TextRendererComponent with coords or modify UpdateText.
 
 		initialsGO = go.get();
 		scene.Add(std::move(go));
@@ -710,7 +697,7 @@ void loadGameOver(int score, float accuracy)
 
 			// Add highscore list display
 			const auto& highscores = ServiceLocator::GetHighscoreManager().GetHighscores();
-			float hsX = 400.f;  // position to the right of existing texts
+			float hsX = 400.f;  
 			float hsY = 150.f;
 
 			{
@@ -750,11 +737,12 @@ void loadGameOver(int score, float accuracy)
 				scene.Add(std::move(menuGO));
 			}
 
-			// Optionally clear input bindings now that we're on the menu
+			//clear input bindings now that we're on the menu
 			dae::InputManager::GetInstance().ClearBindings();
+
+
 		});
 
-	// Activate scene last
 	sceneManager.SetActiveScene(&scene);
 }
 

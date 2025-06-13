@@ -10,6 +10,7 @@ namespace dae
 		friend Scene& SceneManager::CreateScene(const std::string& name);
 	public:
 		void Add(std::unique_ptr<GameObject> object);
+
 		void AddToQueue(std::unique_ptr<GameObject> object);
 		void Remove(GameObject* object);
 		void RemoveAll();
@@ -19,7 +20,6 @@ namespace dae
 		void LateUpdate();
 		void ProcessQueuedAdditions();
 		void Render() const;
-		//void Cleanup();
 
 		void SetPlayer(GameObject* player)
 		{
@@ -43,7 +43,7 @@ namespace dae
 
 	private:
 		std::string m_name;
-		GameObject* m_Player = nullptr; // non-owning raw pointer
+		GameObject* m_Player = nullptr;
 
 		std::vector<std::unique_ptr<GameObject>> m_objects{};
 		static unsigned int m_idCounter;

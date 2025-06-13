@@ -1,6 +1,4 @@
 #pragma once
-#pragma once
-
 #include "BaseComponent.h"
 #include "GameObject.h"
 
@@ -19,7 +17,6 @@ namespace dae
 
             if (m_ElapsedTime >= m_Lifetime)
             {
-                // Mark the object for deletion after the lifetime expires
                 GetOwner()->MarkForDeletion();
             }
         }

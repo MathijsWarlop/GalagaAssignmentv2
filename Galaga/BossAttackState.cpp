@@ -105,9 +105,9 @@ void BossAttackState::TriggerBeamAttack(dae::GameObject*)
 
     
 
-    // Scale hitbox height based on animation progress
+    // Scale hitbox height based on animation 
     float progress = frame / static_cast<float>(total);
-    float maxHeight = 120.0f; // Adjust to match your beam length visually
+    float maxHeight = 120.0f; 
     collider->SetSize(75.0f, maxHeight * progress);
 }
 

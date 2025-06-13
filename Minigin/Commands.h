@@ -27,16 +27,6 @@ public:
 private:
     WaveManagerComponent* m_WaveManager;
 };
-
-
-//class JumpCommand : public Command
-//{
-//public:
-//    void Execute() override
-//    {
-//        std::cout << "Player jumps!\n";
-//    }
-//};
 class ShootCommand final : public Command {
 public:
     // Take a raw pointer (non-owning)

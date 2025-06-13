@@ -12,16 +12,14 @@ dae::ButtonComponent::ButtonComponent(GameObject* pOwner, const std::string& tex
 	, m_Y(y)
 	, m_OnClick(std::move(onClick))
 {
-	// Add text to the object
 	pOwner->AddComponent<TextRendererComponent>(text, x, y);
 }
 
 void dae::ButtonComponent::Update(float)
 {
-	// Replace with actual input/mouse hitbox logic
 	if (InputManager::GetInstance().IsMouseClicked(m_X, m_Y, m_Width, m_Height))
 	{
-		if (!m_WasPressed) // Simple debounce
+		if (!m_WasPressed) 
 		{
 			m_OnClick();
 			m_WasPressed = true;
@@ -35,6 +33,5 @@ void dae::ButtonComponent::Update(float)
 
 void dae::ButtonComponent::Render() const
 {
-	// The text is rendered by TextRendererComponent
-	// You could draw a rectangle here if needed for visuals
+	
 }

@@ -6,6 +6,7 @@
 #include "VisualEffectManager.h"
 #include "EnemyAIComponent.h"
 #include "SoundSystem.h"
+#include "SceneLoaders.h"
 
 namespace dae
 {
@@ -31,6 +32,8 @@ namespace dae
 
             m_Health -= damage;
             m_CurrentCooldown = m_DamageCooldown;
+
+            std::cout << "damaged, new health: " << m_Health << std::endl;
 
             // Notify observers of health change
             if (auto obsComp = GetOwner()->GetComponent<ObserverComponent>()) {
@@ -62,14 +65,14 @@ namespace dae
         int m_Health;
         int m_MaxHealth;
 
-        float m_DamageCooldown{ 1.0f };     // Duration in seconds
-        float m_CurrentCooldown{ 0.0f };    // Time left before next damage allowed
+        float m_DamageCooldown{ 1.0f };     
+        float m_CurrentCooldown{ 0.0f };    
 
         void NotifyDeath() {
             auto& soundSystem = service_locator::get_sound_system();
             auto* owner = GetOwner();
 
-            const auto pos = owner->GetPosition(); // <-- Store position early
+            const auto pos = owner->GetPosition(); 
 
             switch (owner->GetTag()) {
             case ObjectTag::Enemy:
@@ -89,18 +92,30 @@ namespace dae
                 }
                 break;
 
+            case ObjectTag::EnemyPlayer:
+                std::cout << "EnemyPlayer died! Ending game...\n";
+
+         
+
+                loadGameOver(0, 0);
+                break;
+
             case ObjectTag::Player:
-                std::cout << "Player died!\n";
+            {
+                std::cout << "Player or EnemyPlayer died! Ending game...\n";
                 if (auto obsComp = owner->GetComponent<ObserverComponent>()) {
-                    Event e(make_sdbm_hash("PlayerDied"));
+                    Event e(make_sdbm_hash("PlayerDied")); // Same event for both
                     obsComp->NotifyObservers(e);
                 }
                 break;
+            }
+
 
             default:
                 break;
             }
         }
+
 
 
     };

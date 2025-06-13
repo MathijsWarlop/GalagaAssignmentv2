@@ -98,7 +98,6 @@ namespace dae
                 }
                 else
                 {
-                    // Log if component is null
                     std::cout << "Component is null\n";
                 }
             }
@@ -122,8 +121,7 @@ namespace dae
 
         void MarkForDeletion();
         bool IsMarkedForDeletion() const;
-        //void RemoveMarkedComponents();
-        //m_markedForDeletion
+
         bool IsChild(GameObject* child) const;
         const std::vector<std::unique_ptr<GameObject>>& GetChildren() const;
         GameObject* GetParent() const;

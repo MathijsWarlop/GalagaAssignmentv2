@@ -22,7 +22,7 @@ namespace dae
         void SetColor(const SDL_Color& color);
 
     private:
-        void UpdateTexture(); // Internal helper function
+        void UpdateTexture(); 
 
         std::string m_Text;
         float m_X, m_Y;

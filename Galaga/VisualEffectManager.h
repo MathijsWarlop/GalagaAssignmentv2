@@ -71,7 +71,7 @@ public:
 
         for (auto& effect : m_queuedEffects)
         {
-            scene->AddToQueue(std::move(effect));   // This now queues instead of immediate add
+            scene->AddToQueue(std::move(effect));   // This now queues instead of adds to avoid the exception ive been having
         }
         m_queuedEffects.clear();
 
