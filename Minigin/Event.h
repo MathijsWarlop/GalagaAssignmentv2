@@ -12,7 +12,6 @@ constexpr unsigned int make_sdbm_hash(const char* str, unsigned int hash = 0) {
 
 using EventId = unsigned int;
 
-//Event Argument Structure
 struct EventArg {};
 
 struct Event {

@@ -37,7 +37,7 @@ void BeeAttackState::Update(EnemyAIComponent& enemy, float deltaTime)
 
     m_ElapsedTime += deltaTime;
 
-    // Movement using sine wave
+    // Movement using sine 
     constexpr float frequency = 5.0f;
     constexpr float amplitude = 50.0f;
     constexpr float ySpeed = 100.0f;
@@ -47,14 +47,12 @@ void BeeAttackState::Update(EnemyAIComponent& enemy, float deltaTime)
 
     obj->SetPosition(x, y);
 
-    // Shooting logic
     if (!m_HasFired && m_ElapsedTime >= 0.3f)
     {
         m_HasFired = true;
         FireAtPlayer(enemy);
     }
 
-    // State transition
     if (m_ElapsedTime >= m_AttackDuration)
     {
         enemy.ChangeState(std::make_unique<HoveringState>(enemy.GetFormationTarget(), 1.5f));
@@ -78,7 +76,6 @@ void BeeAttackState::FireAtPlayer(EnemyAIComponent& enemy)
     const glm::vec3 beePos = enemyObj->GetPosition();
     const glm::vec3 playerPos = player->GetPosition();
 
-    // Calculate direction
     glm::vec2 direction(playerPos.x - beePos.x, playerPos.y - beePos.y);
     float length = glm::length(direction);
 
@@ -91,7 +88,6 @@ void BeeAttackState::FireAtPlayer(EnemyAIComponent& enemy)
         direction = glm::vec2(0.0f, 1.0f);
     }
 
-    // Create bullets
     for (int i = 0; i < 2; ++i)
     {
         const float offset = (i == 0) ? -10.0f : 10.0f;
@@ -101,7 +97,6 @@ void BeeAttackState::FireAtPlayer(EnemyAIComponent& enemy)
         bullet->SetTexture("badMissile.png");
         bullet->SetTag(ObjectTag::EnemyBullet);
 
-        // Add components
         auto* bulletComp = bullet->AddComponent<dae::EnemyBulletComponent>(
             direction.x, direction.y, 200.0f);
         auto* collider = bullet->AddComponent<ColliderComponent>(
@@ -110,11 +105,9 @@ void BeeAttackState::FireAtPlayer(EnemyAIComponent& enemy)
         if (!bulletComp || !collider)
             continue;
 
-        // Add to scene through queue
         auto* bulletPtr = bullet.get();
         scene->AddToQueue(std::move(bullet));
 
-        // Add to collision system
         CollisionSystem::GetInstance().AddGameObject(bulletPtr);
     }
 }

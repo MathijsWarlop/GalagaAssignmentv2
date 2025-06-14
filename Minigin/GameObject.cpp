@@ -232,7 +232,6 @@ namespace dae
 
         if (m_parent)
         {
-            // Since the object was never owned, log error or crash — we don't have a unique_ptr to move in
             assert(false && "SetParent called on unowned GameObject; you must manage ownership and pass unique_ptr.");
         }
 

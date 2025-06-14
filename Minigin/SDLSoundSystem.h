@@ -6,6 +6,7 @@
 #include <vector>
 #include <mutex>
 #include <memory>
+#include <algorithm> // for std::clamp
 
 class sdl_sound_system final : public SoundSystem
 {
@@ -14,6 +15,7 @@ public:
     {
         if (SDL_Init(SDL_INIT_AUDIO) < 0) {
             std::cerr << "SDL_Init failed! SDL_Error: " << SDL_GetError() << std::endl;
+            return;
         }
 
         SDL_AudioSpec desiredSpec{};
@@ -24,65 +26,40 @@ public:
         desiredSpec.callback = audioCallback;
         desiredSpec.userdata = this;
 
-
-
         audioDevice = SDL_OpenAudioDevice(nullptr, 0, &desiredSpec, &obtainedSpec, 0);
         if (audioDevice == 0) {
             std::cerr << "SDL_OpenAudioDevice failed! SDL_Error: " << SDL_GetError() << std::endl;
+            SDL_Quit();
+            return;
         }
     }
 
     ~sdl_sound_system() override
     {
-      
-        if (audioDevice != 0)
-            SDL_PauseAudioDevice(audioDevice, 1);
-
-        SDL_Delay(10); //wait for audio thread to notice pause
-
+        if (audioDevice != 0) {
+            SDL_PauseAudioDevice(audioDevice, 1); // Pause audio playback
+            SDL_Delay(10); // Give audio thread time to stop
+        }
 
         {
             std::lock_guard lock(soundMutex);
-            activeSounds.clear();  //Clear active sounds safely
+            activeSounds.clear();  // Stop all playing sounds
         }
 
         for (auto& [id, data] : soundBuffers) {
-            SDL_FreeWAV(data.originalBuffer);
+            if (data.originalBuffer) {
+                SDL_FreeWAV(data.originalBuffer);
+                data.originalBuffer = nullptr;
+            }
         }
         soundBuffers.clear();
 
-        if (audioDevice != 0)
+        if (audioDevice != 0) {
             SDL_CloseAudioDevice(audioDevice);
+            audioDevice = 0;
+        }
 
         SDL_Quit();
-    }
-
-
-    void play(const sound_id id, const float volume, bool loop)
-    {
-        if (_isMuted) return;
-
-        auto it = soundBuffers.find(id);
-        if (it == soundBuffers.end()) return;
-
-        const auto& sound = it->second;
-
-        // Copy original WAV buffer into a vector
-        std::vector<Uint8> bufferClone(sound.originalLength);
-        std::copy(sound.originalBuffer, sound.originalBuffer + sound.originalLength, bufferClone.begin());
-
-        auto sharedBuffer = std::make_shared<std::vector<Uint8>>(std::move(bufferClone));
-
-        std::lock_guard lock(soundMutex);
-        activeSounds.emplace_back(PlayingSound{
-            sharedBuffer,
-            0,
-            sound.originalLength,
-            volume,
-            loop
-            });
-
-        SDL_PauseAudioDevice(audioDevice, 0); 
     }
 
     void addSound(const sound_id id, const std::string& filePath) override
@@ -95,9 +72,37 @@ public:
             return;
         }
         data.originalLength = data.length;
-
         soundBuffers[id] = std::move(data);
     }
+
+    void play(const sound_id id, const float volume, bool loop) override
+    {
+        if (_isMuted) return;
+
+        auto it = soundBuffers.find(id);
+        if (it == soundBuffers.end()) return;
+
+        const SoundData& sound = it->second;
+        if (!sound.originalBuffer || sound.originalLength == 0) return;
+
+        std::vector<Uint8> bufferCopy(sound.originalLength);
+        std::copy(sound.originalBuffer, sound.originalBuffer + sound.originalLength, bufferCopy.begin());
+        auto sharedBuffer = std::make_shared<std::vector<Uint8>>(std::move(bufferCopy));
+
+        {
+            std::lock_guard lock(soundMutex);
+            activeSounds.emplace_back(PlayingSound{
+                sharedBuffer,
+                0,
+                sound.originalLength,
+                volume,
+                loop
+                });
+        }
+
+        SDL_PauseAudioDevice(audioDevice, 0);
+    }
+
 
     void toggleMute() override
     {
@@ -111,10 +116,6 @@ public:
     }
 
 private:
-    SDL_AudioDeviceID audioDevice = 0;
-    SDL_AudioSpec obtainedSpec{};
-    SDL_AudioSpec wavSpec{};
-
     struct SoundData {
         Uint8* originalBuffer = nullptr;
         Uint32 length = 0;
@@ -129,10 +130,12 @@ private:
         bool loop = false;
     };
 
+    SDL_AudioDeviceID audioDevice = 0;
+    SDL_AudioSpec obtainedSpec{};
+    SDL_AudioSpec wavSpec{};
     std::unordered_map<sound_id, SoundData> soundBuffers;
     std::vector<PlayingSound> activeSounds;
     std::mutex soundMutex;
-
     bool _isMuted = false;
 
     static void audioCallback(void* userdata, Uint8* stream, int len)
@@ -144,18 +147,18 @@ private:
         std::lock_guard lock(system->soundMutex);
 
         if (system->_isMuted) {
-            // Skip all mixing if muted
+            // Don't mix any sounds if muted
             return;
         }
 
         for (auto it = system->activeSounds.begin(); it != system->activeSounds.end();) {
-            auto& sound = *it;
+            PlayingSound& sound = *it;
 
             int bytesLeft = static_cast<int>(sound.length - sound.position);
             int toCopy = std::min(len, bytesLeft);
 
-            // Mix samples with volume
-            for (int i = 0; i < toCopy; i += 4) // 4 bytes per frame (stereo, 16-bit)
+            // Mix sound data with volume control (assuming stereo 16-bit audio)
+            for (int i = 0; i < toCopy; i += 4) // 4 bytes per sample frame (2 channels x 16-bit)
             {
                 Sint16* srcLeft = reinterpret_cast<Sint16*>(sound.buffer->data() + sound.position + i);
                 Sint16* srcRight = reinterpret_cast<Sint16*>(sound.buffer->data() + sound.position + i + 2);
@@ -173,11 +176,11 @@ private:
 
             if (sound.position >= sound.length) {
                 if (sound.loop) {
-                    sound.position = 0; // Loop back
+                    sound.position = 0; // Loop playback
                     ++it;
                 }
                 else {
-                    it = system->activeSounds.erase(it);
+                    it = system->activeSounds.erase(it); // Remove finished sound
                 }
             }
             else {
@@ -186,8 +189,7 @@ private:
         }
 
         if (system->activeSounds.empty()) {
-            SDL_PauseAudioDevice(system->audioDevice, 1); // Pause when idle
+            SDL_PauseAudioDevice(system->audioDevice, 1); // Pause device if no sounds playing
         }
     }
-
 };

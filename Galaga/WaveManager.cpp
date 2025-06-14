@@ -15,6 +15,19 @@ std::uniform_real_distribution<float> dist(0.0f, 1.0f);
 
 void WaveManager::Initialize(dae::Scene& )
 {
+    nlohmann::json levelData;
+    std::ifstream file("../Data/waves.txt");
+    if (file.is_open())
+    {
+        try {
+            file >> levelData;
+            m_TotalWaves = static_cast<int>(levelData["waves"].size());
+        }
+        catch (const std::exception& e) {
+            std::cerr << "Error loading wave data: " << e.what() << std::endl;
+        }
+    }
+
     SpawnWave(0);
 }
 
@@ -23,34 +36,7 @@ EnemyAIComponent* WaveManager::GetEnemyAI(dae::GameObject* enemy) const
     return enemy ? enemy->GetComponent<EnemyAIComponent>() : nullptr;
 }
 
-void WaveManager::UpdateWaveMovement(float )
-{
-    //float moveAmount = m_WaveMoveSpeed * deltaTime;
-    //m_CurrentWaveOffset += moveAmount * m_WaveMoveDirection;
-    //
-    //if (std::abs(m_CurrentWaveOffset) >= m_WaveMoveRange)
-    //{
-    //    m_CurrentWaveOffset = glm::clamp(m_CurrentWaveOffset, -m_WaveMoveRange, m_WaveMoveRange);
-    //    m_WaveMoveDirection *= -1.0f;
-    //}
-    //
-    //for (auto* enemy : m_SpawnedEnemyObjects)
-    //{
-    //    if (!enemy || enemy->IsMarkedForDeletion()) continue;
-    //
-    //    auto* ai = GetEnemyAI(enemy);
-    //    if (ai && ai->IsInState<HoveringState>())
-    //    {
-    //        HoveringState* hovering = dynamic_cast<HoveringState*>(ai->GetCurrentState());
-    //        if (hovering && hovering->IsReady())
-    //        {
-    //            glm::vec2 originalPos = ai->GetFormationTarget();
-    //            glm::vec2 offsetPos = originalPos + glm::vec2(m_CurrentWaveOffset, 0.0f);
-    //            enemy->SetPosition(offsetPos.x, offsetPos.y);
-    //        }
-    //    }
-    //}
-}
+
 
 void WaveManager::LateUpdate()
 {
@@ -64,10 +50,18 @@ void WaveManager::LateUpdate()
 
     if (m_SpawnedEnemyObjects.empty())
     {
-        ++m_CurrentWaveIndex;
-        SpawnWave(m_CurrentWaveIndex);
+        m_CurrentWaveIndex++;
+        if (m_CurrentWaveIndex >= m_TotalWaves)
+        {
+            ResetToFirstWave();
+        }
+        else
+        {
+            SpawnWave(m_CurrentWaveIndex);
+        }
     }
 }
+
 
 void WaveManager::Update(float deltaTime)
 {
@@ -96,11 +90,12 @@ void WaveManager::SpawnWave(int waveNumber)
     try {
         file >> levelData;
 
-        if (waveNumber >= static_cast<int>(levelData["waves"].size()))
+        m_TotalWaves = static_cast<int>(levelData["waves"].size());
+
+        if (waveNumber >= m_TotalWaves)
         {
-            std::cout << "Resetting waves!" << std::endl;
+            waveNumber = 0;
             m_CurrentWaveIndex = 0;
-            return;
         }
 
         const auto& waveData = levelData["waves"][waveNumber];

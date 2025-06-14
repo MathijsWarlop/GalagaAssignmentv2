@@ -29,7 +29,6 @@ private:
 };
 class ShootCommand final : public Command {
 public:
-    // Take a raw pointer (non-owning)
     explicit ShootCommand(dae::GameObject* ship)
         : m_Ship(ship) {
     }
@@ -44,7 +43,7 @@ public:
     }
 
 private:
-    dae::GameObject* m_Ship;  // raw pointer, non-owning
+    dae::GameObject* m_Ship;
     static inline int s_ActiveBullets = 0;
     static constexpr int MAX_BULLETS = 2;
 };
@@ -63,7 +62,7 @@ public:
     }
 
 private:
-    dae::GameObject* m_Ship;  // raw pointer, non-owning
+    dae::GameObject* m_Ship;
     glm::vec2 m_Direction;
     float m_Speed;
 };

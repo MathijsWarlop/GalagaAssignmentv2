@@ -114,9 +114,9 @@
           "enemyCount": 7,
           "startingPosition": { "x": 160.0, "y": 165.0 },
           "spacing": { "x": 48.0, "y": 0.0 },
-          "sprite": "Baddie1-Idle.png",
-          "health": 20,
-          "enemyType": "Boss",
+          "sprite": "Baddie3-Idle.png",
+          "health": 10,
+          "enemyType": "Butterfly",
           "introCurves": [
             {
               "p0": { "x": 160, "y": -120 },
@@ -129,141 +129,72 @@
       ]
     },
     {
-      "totalDuration": 3.0,
+      "totalDuration": 3.2,
       "rows": [
         {
-          "enemyCount": 5,
-          "startingPosition": { "x": 168.0, "y": 30.0 },
-          "spacing": { "x": 56.0, "y": 0.0 },
+          "enemyCount": 7,
+          "startingPosition": { "x": 160.0, "y": 30.0 },
+          "spacing": { "x": 48.0, "y": 0.0 },
           "sprite": "Baddie1-Idle.png",
           "health": 20,
           "enemyType": "Boss",
           "introCurves": [
             {
-              "p0": { "x": 168, "y": -100 },
-              "p1": { "x": 168, "y": 0 },
-              "p2": { "x": 268, "y": 100 },
-              "p3": { "x": 168, "y": 200 }
+              "p0": { "x": 160, "y": -100 },
+              "p1": { "x": 160, "y": 0 },
+              "p2": { "x": 260, "y": 100 },
+              "p3": { "x": 160, "y": 200 }
             }
           ]
         },
         {
-          "enemyCount": 14,
-          "startingPosition": { "x": 154.0, "y": 75.0 },
-          "spacing": { "x": 32.0, "y": 0.0 },
+          "enemyCount": 12,
+          "startingPosition": { "x": 120.0, "y": 75.0 },
+          "spacing": { "x": 36.0, "y": 0.0 },
           "sprite": "Baddie3-Idle.png",
           "health": 10,
           "enemyType": "Butterfly",
           "introCurves": [
             {
-              "p0": { "x": 154, "y": -120 },
-              "p1": { "x": 174, "y": 0 },
-              "p2": { "x": 234, "y": 100 },
-              "p3": { "x": 154, "y": 200 }
+              "p0": { "x": 152, "y": -120 },
+              "p1": { "x": 172, "y": 0 },
+              "p2": { "x": 232, "y": 100 },
+              "p3": { "x": 152, "y": 200 }
             }
           ]
         },
         {
-          "enemyCount": 14,
-          "startingPosition": { "x": 154.0, "y": 120.0 },
-          "spacing": { "x": 32.0, "y": 0.0 },
+          "enemyCount": 12,
+          "startingPosition": { "x": 120.0, "y": 120.0 },
+          "spacing": { "x": 36.0, "y": 0.0 },
           "sprite": "Baddie2-Idle.png",
           "health": 10,
           "enemyType": "Bee",
           "introCurves": [
             {
-              "p0": { "x": 154, "y": -150 },
-              "p1": { "x": 134, "y": -50 },
-              "p2": { "x": 174, "y": 50 },
-              "p3": { "x": 154, "y": 150 }
+              "p0": { "x": 152, "y": -150 },
+              "p1": { "x": 132, "y": -50 },
+              "p2": { "x": 172, "y": 50 },
+              "p3": { "x": 152, "y": 150 }
             }
           ]
         },
         {
-          "enemyCount": 5,
-          "startingPosition": { "x": 168.0, "y": 165.0 },
-          "spacing": { "x": 56.0, "y": 0.0 },
+          "enemyCount": 7,
+          "startingPosition": { "x": 160.0, "y": 165.0 },
+          "spacing": { "x": 48.0, "y": 0.0 },
           "sprite": "Baddie1-Idle.png",
           "health": 20,
           "enemyType": "Boss",
           "introCurves": [
             {
-              "p0": { "x": 168, "y": -120 },
-              "p1": { "x": 168, "y": -20 },
-              "p2": { "x": 268, "y": 80 },
-              "p3": { "x": 168, "y": 180 }
+              "p0": { "x": 160, "y": -120 },
+              "p1": { "x": 160, "y": -20 },
+              "p2": { "x": 260, "y": 80 },
+              "p3": { "x": 160, "y": 180 }
             }
           ]
-        }
-      ]
-    },
-    {
-      "totalDuration": 2.8,
-      "rows": [
-        {
-          "enemyCount": 3,
-          "startingPosition": { "x": 176.0, "y": 30.0 },
-          "spacing": { "x": 64.0, "y": 0.0 },
-          "sprite": "Baddie1-Idle.png",
-          "health": 20,
-          "enemyType": "Boss",
-          "introCurves": [
-            {
-              "p0": { "x": 176, "y": -100 },
-              "p1": { "x": 176, "y": 0 },
-              "p2": { "x": 276, "y": 100 },
-              "p3": { "x": 176, "y": 200 }
-            }
-          ]
-        },
-        {
-          "enemyCount": 16,
-          "startingPosition": { "x": 156.0, "y": 75.0 },
-          "spacing": { "x": 28.0, "y": 0.0 },
-          "sprite": "Baddie3-Idle.png",
-          "health": 10,
-          "enemyType": "Butterfly",
-          "introCurves": [
-            {
-              "p0": { "x": 156, "y": -120 },
-              "p1": { "x": 176, "y": 0 },
-              "p2": { "x": 236, "y": 100 },
-              "p3": { "x": 156, "y": 200 }
-            }
-          ]
-        },
-        {
-          "enemyCount": 16,
-          "startingPosition": { "x": 156.0, "y": 120.0 },
-          "spacing": { "x": 28.0, "y": 0.0 },
-          "sprite": "Baddie2-Idle.png",
-          "health": 10,
-          "enemyType": "Bee",
-          "introCurves": [
-            {
-              "p0": { "x": 156, "y": -150 },
-              "p1": { "x": 136, "y": -50 },
-              "p2": { "x": 176, "y": 50 },
-              "p3": { "x": 156, "y": 150 }
-            }
-          ]
-        },
-        {
-          "enemyCount": 3,
-          "startingPosition": { "x": 176.0, "y": 165.0 },
-          "spacing": { "x": 64.0, "y": 0.0 },
-          "sprite": "Baddie1-Idle.png",
-          "health": 20,
-          "enemyType": "Boss",
-          "introCurves": [
-            {
-              "p0": { "x": 176, "y": -120 },
-              "p1": { "x": 176, "y": -20 },
-              "p2": { "x": 276, "y": 80 },
-              "p3": { "x": 176, "y": 180 }
-            }
-          ]
-        }
+        } 
       ]
     }
   ]
