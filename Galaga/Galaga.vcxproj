@@ -171,8 +171,8 @@
       <AdditionalDependencies>Minigin.lib;steam_api.lib;steam_api64.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy /Y "$(SolutionDir)3rdParty\steamworks\redistributable_bin\steam_appid.txt" "$(TargetDir)"
-xcopy $(SolutionDir)3rdParty\steamworks\redistributable_bin\*.dll $(OutputPath) /Y
+      <Command>xcopy /Y /D "$(SolutionDir)3rdParty\steamworks\redistributable_bin\steam_appid.txt" "$(TargetDir)"
+xcopy /Y /D "$(SolutionDir)3rdParty\steamworks\redistributable_bin\*.dll" "$(TargetDir)"
 xcopy /Y /D "$(SolutionDir)3rdParty\SDL2\lib\$(Platform)\SDL2.dll" "$(TargetDir)"
 xcopy /Y /D "$(SolutionDir)3rdParty\SDL2_image\lib\$(Platform)\SDL2_image.dll" "$(TargetDir)"
 xcopy /Y /D "$(SolutionDir)3rdParty\SDL2_ttf\lib\$(Platform)\SDL2_ttf.dll" "$(TargetDir)"</Command>
@@ -200,8 +200,8 @@ xcopy /Y /D "$(SolutionDir)3rdParty\SDL2_ttf\lib\$(Platform)\SDL2_ttf.dll" "$(Ta
       <AdditionalDependencies>Minigin.lib;steam_api.lib;steam_api64.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy /Y "$(SolutionDir)3rdParty\steamworks\redistributable_bin\steam_appid.txt" "$(TargetDir)"
-xcopy $(SolutionDir)3rdParty\steamworks\redistributable_bin\*.dll $(OutputPath) /Y
+      <Command>xcopy /Y /D "$(SolutionDir)3rdParty\steamworks\redistributable_bin\steam_appid.txt" "$(TargetDir)"
+xcopy /Y /D "$(SolutionDir)3rdParty\steamworks\redistributable_bin\*.dll" "$(TargetDir)"
 xcopy /Y /D "$(SolutionDir)3rdParty\SDL2\lib\$(Platform)\SDL2.dll" "$(TargetDir)"
 xcopy /Y /D "$(SolutionDir)3rdParty\SDL2_image\lib\$(Platform)\SDL2_image.dll" "$(TargetDir)"
 xcopy /Y /D "$(SolutionDir)3rdParty\SDL2_ttf\lib\$(Platform)\SDL2_ttf.dll" "$(TargetDir)"</Command>
@@ -225,8 +225,8 @@ xcopy /Y /D "$(SolutionDir)3rdParty\SDL2_ttf\lib\$(Platform)\SDL2_ttf.dll" "$(Ta
       <AdditionalDependencies>Minigin.lib;steam_api.lib;steam_api64.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy /Y "$(SolutionDir)3rdParty\steamworks\redistributable_bin\steam_appid.txt" "$(TargetDir)"
-xcopy $(SolutionDir)3rdParty\steamworks\redistributable_bin\*.dll $(OutputPath) /Y
+      <Command>xcopy /Y /D "$(SolutionDir)3rdParty\steamworks\redistributable_bin\steam_appid.txt" "$(TargetDir)"
+xcopy /Y /D "$(SolutionDir)3rdParty\steamworks\redistributable_bin\*.dll" "$(TargetDir)"
 xcopy /Y /D "$(SolutionDir)3rdParty\SDL2\lib\$(Platform)\SDL2.dll" "$(TargetDir)"
 xcopy /Y /D "$(SolutionDir)3rdParty\SDL2_image\lib\$(Platform)\SDL2_image.dll" "$(TargetDir)"
 xcopy /Y /D "$(SolutionDir)3rdParty\SDL2_ttf\lib\$(Platform)\SDL2_ttf.dll" "$(TargetDir)"</Command>
@@ -254,8 +254,8 @@ xcopy /Y /D "$(SolutionDir)3rdParty\SDL2_ttf\lib\$(Platform)\SDL2_ttf.dll" "$(Ta
       <AdditionalDependencies>Minigin.lib;steam_api.lib;steam_api64.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
-      <Command>xcopy /Y "$(SolutionDir)3rdParty\steamworks\redistributable_bin\steam_appid.txt" "$(TargetDir)"
-xcopy $(SolutionDir)3rdParty\steamworks\redistributable_bin\*.dll $(OutputPath) /Y
+      <Command>xcopy /Y /D "$(SolutionDir)3rdParty\steamworks\redistributable_bin\steam_appid.txt" "$(TargetDir)"
+xcopy /Y /D "$(SolutionDir)3rdParty\steamworks\redistributable_bin\*.dll" "$(TargetDir)"
 xcopy /Y /D "$(SolutionDir)3rdParty\SDL2\lib\$(Platform)\SDL2.dll" "$(TargetDir)"
 xcopy /Y /D "$(SolutionDir)3rdParty\SDL2_image\lib\$(Platform)\SDL2_image.dll" "$(TargetDir)"
 xcopy /Y /D "$(SolutionDir)3rdParty\SDL2_ttf\lib\$(Platform)\SDL2_ttf.dll" "$(TargetDir)"</Command>
