@@ -16,18 +16,19 @@ namespace dae
         {
         }
 
-        void RegisterObserver(Observer* observer)
+        void RegisterObserver(std::unique_ptr<Observer> observer)
         {
-            if (observer && std::find(m_Observers.begin(), m_Observers.end(), observer) == m_Observers.end())
+            if (observer)
             {
-                m_Observers.push_back(observer);
+                m_Observers.push_back(std::move(observer));
             }
         }
 
         void UnregisterObserver(Observer* observer)
         {
             m_Observers.erase(
-                std::remove(m_Observers.begin(), m_Observers.end(), observer),
+                std::remove_if(m_Observers.begin(), m_Observers.end(),
+                    [observer](const std::unique_ptr<Observer>& owned) { return owned.get() == observer; }),
                 m_Observers.end()
             );
         }
@@ -42,6 +43,6 @@ namespace dae
         }
 
     private:
-        std::vector<Observer*> m_Observers;
+        std::vector<std::unique_ptr<Observer>> m_Observers;
     };
 }

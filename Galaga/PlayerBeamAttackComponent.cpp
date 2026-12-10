@@ -89,6 +89,10 @@ void PlayerBeamAttackComponent::Update(float deltaTime)
     {
         m_ElapsedTime += deltaTime;
 
+        // the beam has self-destructed by now, so stop touching it
+        if (m_ElapsedTime >= VisualEffectManager::BeamEffectLifetime)
+            m_BeamEffect = nullptr;
+
         if (m_ElapsedTime >= m_AttackDuration)
         {
             EndBeamAttack();

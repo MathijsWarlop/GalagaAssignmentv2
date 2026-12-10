@@ -68,6 +68,10 @@ void BossAttackState::Update(EnemyAIComponent& enemy, float deltaTime)
             return;
         }
 
+        // the beam has self-destructed by now, so stop touching it
+        if (m_BeamAttackTimer >= VisualEffectManager::BeamEffectLifetime)
+            m_BeamEffect = nullptr;
+
         TriggerBeamAttack(m_BeamEffect);
     }
 

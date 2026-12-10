@@ -44,7 +44,7 @@ private:
     glm::vec2 m_TargetPosition;
     glm::vec2 m_InitialPosition;
 
-    dae::GameObject* m_BeamEffect;
+    dae::GameObject* m_BeamEffect = nullptr;
 
     glm::vec2 m_ReturnTarget{};
     bool m_IsReturning = false;

@@ -176,9 +176,9 @@ void loadSinglePlayer()
 	for (const auto& icon : lifeIcons)
 		lifeIconPtrs.push_back(icon.get());
 
-	observerComp->RegisterObserver(new HealthObserver(shipPtr, healthUI.get(), lifeIconPtrs));
-	observerComp->RegisterObserver(new ScoreObserver(scoreUI.get()));
-	observerComp->RegisterObserver(new AchievementObserver());
+	observerComp->RegisterObserver(std::make_unique<HealthObserver>(shipPtr, healthUI.get(), lifeIconPtrs));
+	observerComp->RegisterObserver(std::make_unique<ScoreObserver>(scoreUI.get()));
+	observerComp->RegisterObserver(std::make_unique<AchievementObserver>());
 
 	CollisionSystem::GetInstance().AddGameObject(shipPtr);
 
@@ -292,10 +292,10 @@ void loadMultiplayer()
 		ship1->SetTag(ObjectTag::Player);
 
 		auto p1Observer = ship1->AddComponent<dae::ObserverComponent>();
-		p1Observer->RegisterObserver(new HealthObserver(ship1.get(), p1HealthTextPtr, p1LifeIconPtrs));
+		p1Observer->RegisterObserver(std::make_unique<HealthObserver>(ship1.get(), p1HealthTextPtr, p1LifeIconPtrs));
 
-		p1Observer->RegisterObserver(new ScoreObserver(p1ScoreTextPtr));
-		p1Observer->RegisterObserver(new AchievementObserver());
+		p1Observer->RegisterObserver(std::make_unique<ScoreObserver>(p1ScoreTextPtr));
+		p1Observer->RegisterObserver(std::make_unique<AchievementObserver>());
 
 		CollisionSystem::GetInstance().AddGameObject(ship1.get());
 
@@ -348,9 +348,9 @@ void loadMultiplayer()
 			ship2->SetTag(ObjectTag::Player);
 
 			auto p2Observer = ship2->AddComponent<dae::ObserverComponent>();
-			p2Observer->RegisterObserver(new HealthObserver(ship2.get(), p2HealthTextPtr, p2LifeIconPtrs));
-			p2Observer->RegisterObserver(new ScoreObserver(p2ScoreTextPtr));
-			p2Observer->RegisterObserver(new AchievementObserver());
+			p2Observer->RegisterObserver(std::make_unique<HealthObserver>(ship2.get(), p2HealthTextPtr, p2LifeIconPtrs));
+			p2Observer->RegisterObserver(std::make_unique<ScoreObserver>(p2ScoreTextPtr));
+			p2Observer->RegisterObserver(std::make_unique<AchievementObserver>());
 
 			CollisionSystem::GetInstance().AddGameObject(ship2.get());
 
@@ -484,9 +484,9 @@ void loadVersus()
 		for (const auto& icon : lifeIcons)
 			lifeIconPtrs.push_back(icon.get());
 
-		observerComp->RegisterObserver(new HealthObserver(p1Ptr, healthUI.get(), lifeIconPtrs));
-		observerComp->RegisterObserver(new ScoreObserver(scoreUI.get()));
-		observerComp->RegisterObserver(new AchievementObserver());
+		observerComp->RegisterObserver(std::make_unique<HealthObserver>(p1Ptr, healthUI.get(), lifeIconPtrs));
+		observerComp->RegisterObserver(std::make_unique<ScoreObserver>(scoreUI.get()));
+		observerComp->RegisterObserver(std::make_unique<AchievementObserver>());
 
 		CollisionSystem::GetInstance().AddGameObject(p1Ptr);
 		scene.SetPlayer(p1Ptr);
@@ -703,7 +703,7 @@ void loadGameOver(int score, float accuracy)
 			{
 				auto hsTitle = std::make_unique<dae::GameObject>();
 				hsTitle->AddComponent<dae::TextRendererComponent>("Highscores:", hsX, hsY);
-				scene.Add(std::move(hsTitle));
+				scene.AddToQueue(std::move(hsTitle));
 			}
 
 			hsY += 30.f;
@@ -713,7 +713,7 @@ void loadGameOver(int score, float accuracy)
 				std::string text = hs.initials + " - " + std::to_string(hs.score) + " (" + std::to_string(hs.accuracy) + "%)";
 				hsText->AddComponent<dae::TextRendererComponent>(text, hsX, hsY);
 				hsY += 25.f;
-				scene.Add(std::move(hsText));
+				scene.AddToQueue(std::move(hsText));
 			}
 
 			// Add menu with Quit option
@@ -725,7 +725,7 @@ void loadGameOver(int score, float accuracy)
 				quitOption->AddComponent<dae::TextRendererComponent>("Quit", 100.f, 420.f);
 				dae::GameObject* quitOptionPtr = quitOption.get();
 
-				scene.Add(std::move(quitOption));
+				scene.AddToQueue(std::move(quitOption));
 
 				menuSelector->AddOption(quitOptionPtr, []()
 					{
@@ -734,7 +734,7 @@ void loadGameOver(int score, float accuracy)
 						SDL_PushEvent(&quitEvent);
 					});
 
-				scene.Add(std::move(menuGO));
+				scene.AddToQueue(std::move(menuGO));
 			}
 
 			//clear input bindings now that we're on the menu

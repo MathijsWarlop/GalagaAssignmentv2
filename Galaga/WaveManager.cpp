@@ -161,7 +161,7 @@ void WaveManager::SpawnWave(int waveNumber)
                 dae::GameObject* rawEnemyPtr = enemy.get();
                 m_SpawnedEnemyObjects.push_back(rawEnemyPtr);
 
-                dae::SceneManager::GetInstance().GetActiveScene()->Add(std::move(enemy));
+                dae::SceneManager::GetInstance().GetActiveScene()->AddToQueue(std::move(enemy));
                 CollisionSystem::GetInstance().AddGameObject(rawEnemyPtr);
             }
         }

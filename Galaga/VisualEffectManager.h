@@ -9,6 +9,9 @@
 class VisualEffectManager final
 {
 public:
+    // The beam effect deletes itself after this many seconds; don't use its pointer past that
+    static constexpr float BeamEffectLifetime = 2.8f;
+
     static VisualEffectManager& Get()
     {
         static VisualEffectManager instance;
@@ -51,7 +54,7 @@ public:
         beamAnim->SetScale(1.5f);
         beamAnim->SetPingPong(true);
 
-        beamEffect->AddComponent<dae::SelfDestructComponent>(2.8f);
+        beamEffect->AddComponent<dae::SelfDestructComponent>(BeamEffectLifetime);
 
         auto* rawPtr = beamEffect.get();
         // Instead of adding directly, queue it to add safely in LateUpdate:
